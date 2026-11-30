@@ -23,7 +23,7 @@
 <style>
   :root {
     --bg-gradient: linear-gradient(135deg, #070b19 0%, #17153b 50%, #090d16 100%);
-    --card-bg: rgba(13, 19, 36, 0.84);
+    --card-bg: rgba(13, 19, 36, 0.86);
     --card-border: rgba(255, 255, 255, 0.12);
     --accent: #38bdf8;
     --accent-2: #818cf8;
@@ -81,9 +81,90 @@
     z-index: 0;
   }
 
+  /* AYKUT ELMAS HOŞGELDİNİZ KARŞILAMA EKRANI */
+  .welcome-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(5, 8, 20, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeInOverlay 0.35s ease;
+  }
+
+  .welcome-overlay.active {
+    display: flex;
+  }
+
+  @keyframes fadeInOverlay {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .welcome-modal {
+    width: 100%;
+    max-width: 540px;
+    background: linear-gradient(165deg, rgba(17, 24, 39, 0.96), rgba(30, 27, 75, 0.94));
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 26px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75), 0 0 40px rgba(56, 189, 248, 0.16);
+    animation: popModal 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes popModal {
+    from { opacity: 0; transform: scale(0.92) translateY(16px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .welcome-video-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #030712;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    margin: 14px 0 16px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
+
+  .welcome-video-wrap iframe,
+  .welcome-video-wrap video {
+    width: 100%;
+    height: 100%;
+    border: none;
+    object-fit: cover;
+    display: block;
+  }
+
+  .welcome-quote {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: -0.02em;
+  }
+
+  .welcome-sub {
+    font-size: 0.88rem;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  .welcome-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
   .container {
     width: 100%;
-    max-width: 900px;
+    max-width: 920px;
     position: relative;
     z-index: 1;
   }
@@ -156,19 +237,19 @@
     font-weight: 600;
   }
 
-  input[type="text"], select {
+  input[type="text"], input[type="password"], select {
     width: 100%;
-    padding: 14px 16px;
+    padding: 13px 15px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(9, 13, 26, 0.85);
     color: #fff;
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
 
-  input[type="text"]:focus, select:focus {
+  input[type="text"]:focus, input[type="password"]:focus, select:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
   }
@@ -204,6 +285,12 @@
     box-shadow: 0 10px 26px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
   }
 
+  .btn-ai {
+    background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+    color: #fff;
+    box-shadow: 0 10px 26px rgba(168, 85, 247, 0.32), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+
   .btn-secondary {
     background: rgba(255, 255, 255, 0.08);
     color: #f1f5f9;
@@ -214,10 +301,23 @@
     background: rgba(255, 255, 255, 0.13);
   }
 
+  .btn-sm {
+    padding: 8px 13px;
+    font-size: 0.82rem;
+    border-radius: 10px;
+    width: auto;
+  }
+
   .grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
   }
 
   .invite-box {
@@ -229,6 +329,38 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+
+  .ai-panel {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.13), rgba(236, 72, 153, 0.11));
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+
+  .ai-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .memory-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 16px;
+    font-size: 0.84rem;
+    color: #cbd5e1;
   }
 
   .invite-row {
@@ -302,6 +434,12 @@
     background: rgba(245, 158, 11, 0.2);
     color: #fcd34d;
     border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+
+  .badge-ai {
+    background: rgba(192, 132, 252, 0.22);
+    color: #e9d5ff;
+    border: 1px solid rgba(192, 132, 252, 0.4);
   }
 
   .top-bar {
@@ -463,8 +601,8 @@
     gap: 12px;
   }
 
-  @media (max-width: 680px) {
-    .options-grid, .grid-2 { grid-template-columns: 1fr; }
+  @media (max-width: 720px) {
+    .options-grid, .grid-2, .grid-3, .welcome-actions { grid-template-columns: 1fr; }
     .question-media-layout.has-image { grid-template-columns: 1fr; }
     .image-frame { height: 205px; }
     .card { padding: 20px; }
@@ -543,6 +681,7 @@
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.055);
     border: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 10px;
   }
 
   .score-row.top-1 {
@@ -553,10 +692,10 @@
   .delta-pill {
     font-size: 0.78rem;
     font-weight: 700;
-    padding: 3px 9px;
+    padding: 3px 10px;
     border-radius: 999px;
     margin-left: 8px;
-    background: rgba(34, 197, 94, 0.2);
+    background: rgba(34, 197, 94, 0.22);
     color: #86efac;
   }
 
@@ -617,19 +756,36 @@
 </style>
 </head>
 <body>
+
+<!-- DAVET LİNKİYLE GELEN KULLANICILAR İÇİN AYKUT ELMAS "HOŞGELDİNİZ" SAHNESİ -->
+<div class="welcome-overlay" id="aykutWelcomeOverlay">
+  <div class="welcome-modal">
+    <div class="brand-pill" style="margin-bottom:8px;">🎬 Özel Davet Karşılaması</div>
+    <div class="welcome-quote">“Hoş geldiniz...”</div>
+    <p class="welcome-sub">Oda davetiyle giriş yaptın! Arenaya geçmeden önce klasik karşılamayı izle.</p>
+    <div class="welcome-video-wrap" id="welcomeVideoContainer">
+      <!-- JavaScript tarafından iframe veya direkt mp4 video buraya yerleştirilir -->
+    </div>
+    <div class="welcome-actions">
+      <button class="btn btn-secondary" id="btnUnmuteWelcome" type="button">🔊 Sesi Aç</button>
+      <button class="btn btn-primary" id="btnEnterArenaFromWelcome" type="button">🚀 Odaya Geç</button>
+    </div>
+  </div>
+</div>
+
 <div class="container">
   <div class="card" id="mainCard">
     <div class="brand-header">
       <div class="brand-pill">⚡ Canlı Çok Oyunculu Arena</div>
       <h1>Bilgi Arenası</h1>
-      <p class="subtitle">Genişletilmiş Görsel Mimari, Şantiye Malzemeleri, Bulmaca & Güncel Müzik Yarışması</p>
+      <p class="subtitle">Tıklama Sıralı Puanlama • Yapay Zekâ Soru Üretici • Anti-Repeat Hafıza</p>
     </div>
 
     <!-- GİRİŞ EKRANI -->
     <div id="screenEntry" class="screen active">
       <div class="form-group">
         <label for="playerNameInput">Oyuncu Adın</label>
-        <input type="text" id="playerNameInput" placeholder="Örn: Yusuf, Atakan, Muhammed..." maxlength="20" />
+        <input type="text" id="playerNameInput" placeholder="Oyuncu adını gir..." maxlength="20" />
       </div>
 
       <div id="joinRoomNotice" class="status-banner" style="display:none; margin-bottom:14px; border:1px solid #38bdf8;">
@@ -668,6 +824,48 @@
       </div>
 
       <div id="modSettings" style="display:none;">
+        <!-- TEKRAR ÖNLEYİCİ SORU HAFIZASI (ANTI-REPEAT) -->
+        <div class="memory-bar">
+          <div>
+            <strong>🛡️ Anti-Repeat Hafızası:</strong>
+            <span id="antiRepeatStats">0 soru soruldu • 0 yeni soru hazır</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btnResetAntiRepeat" type="button">Hafızayı Sıfırla</button>
+        </div>
+
+        <!-- ONLINE YAPAY ZEKÂ SORU ÜRETİCİ (GEMINI & OPENAI) -->
+        <div class="ai-panel">
+          <div class="ai-panel-header">
+            <strong style="color:#f3e8ff; font-size:0.95rem;">🤖 Online Yapay Zekâ Soru Üretici (Gemini & OpenAI)</strong>
+            <span class="badge badge-ai" id="aiPoolCountBadge">AI Havuzu: 0 Soru</span>
+          </div>
+          <div class="grid-3">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="aiProviderSelect">Sağlayıcı</label>
+              <select id="aiProviderSelect">
+                <option value="gemini">Google Gemini (3.5 Flash-Lite)</option>
+                <option value="openai">OpenAI (GPT-4o-mini)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="aiApiKeyInput">API Anahtarı</label>
+              <input type="password" id="aiApiKeyInput" placeholder="AIza... veya sk-..." />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="aiBatchCountSelect">Üretilecek Soru</label>
+              <select id="aiBatchCountSelect">
+                <option value="5">5 Yeni Soru</option>
+                <option value="10" selected>10 Yeni Soru</option>
+                <option value="15">15 Yeni Soru</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn btn-ai btn-sm" id="btnGenerateAiQuestions" type="button">✨ Seçili Kategorilerden Soru Üret</button>
+            <span id="aiGenStatus" style="font-size:0.82rem; color:#e9d5ff;"></span>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="form-group">
             <label for="questionCountSelect">Soru Sayısı</label>
@@ -677,16 +875,16 @@
               <option value="20">20 Soru</option>
               <option value="25">25 Soru</option>
               <option value="30">30 Soru</option>
-              <option value="40">40 Soru</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Kategori Süreleri</label>
+            <label>Tıklama Sırasına Göre Puanlama (RANK_POINTS)</label>
             <div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px; line-height:1.45;">
-              Bulmaca: 42 sn • İnşaat: 28 sn • Mimari/Görsel: 20 sn • Müzik: 7 sn
+              1. Doğru: <strong>10p</strong> • 2.: <strong>8p</strong> • 3.: <strong>6p</strong> • 4.: <strong>4p</strong> • 5.+: <strong>3p</strong>
             </div>
           </div>
         </div>
+
         <div class="form-group">
           <label>Kategoriler (En az 1 kategori seçili olmalı)</label>
           <div class="cat-chips" id="categoryChips"></div>
@@ -707,7 +905,7 @@
       <div class="top-bar">
         <span class="cat-pill" id="gameCategoryBadge">Kategori</span>
         <span class="cat-pill" id="gameProgressBadge">Soru 1 / 15</span>
-        <span class="cat-pill timer-pill" id="gameTimerBadge">⏱ 25 sn</span>
+        <span class="cat-pill timer-pill" id="gameTimerBadge">⏱ 20 sn</span>
       </div>
 
       <div class="timer-wrap">
@@ -738,12 +936,12 @@
 
       <div class="options-grid" id="optionsGrid"></div>
 
-      <div class="status-banner" id="gameStatusBanner">Cevabını seç!</div>
+      <div class="status-banner" id="gameStatusBanner">İlk doğru bilen 10 puan alır! Cevabını seç!</div>
     </div>
 
     <!-- ARA SKOR EKRANI -->
     <div id="screenRoundResult" class="screen">
-      <h2 style="text-align:center; margin-bottom:8px; font-size:1.45rem;" id="roundResultTitle">Tur Özeti</h2>
+      <h2 style="text-align:center; margin-bottom:8px; font-size:1.45rem;" id="roundResultTitle">Tur Özeti (Tıklama Sıralaması)</h2>
       <p class="subtitle" id="roundCorrectAnswerText" style="color:#86efac; font-weight:700; font-size:1rem;"></p>
       <div class="scoreboard" id="roundScoreboard"></div>
       <div class="status-banner" id="nextRoundBanner">Sonraki soruya geçiliyor...</div>
@@ -782,7 +980,87 @@
 
 <script>
 // ============================================================================
-// 1. KATEGORİ TEMALARI VE SÜRE AYARLARI
+// 0. AYKUT ELMAS "HOŞGELDİNİZ" DAVET KARŞILAMA SAHNESİ YAPILANDIRMASI
+// ============================================================================
+// İstersen buraya kendi doğrudan .mp4 video linkini de yapıştırabilirsin (örn: "https://.../aykut-hosgeldiniz.mp4").
+// Varsayılan olarak YouTube Aykut Elmas "Hoşgeldiniz" klibi gömülü oynatıcı ile başlar.
+const WELCOME_VIDEO_CONFIG = {
+  type: "youtube", // "youtube" veya "mp4"
+  youtubeId: "5qap5aO4i9A", // Kendi YouTube video ID'ni buraya yazabilirsin (örn: Aykut Elmas Hoşgeldiniz klip ID'si)
+  youtubeSearchQuery: "Aykut Elmas Hoşgeldiniz",
+  mp4Url: ""
+};
+
+function openAykutWelcomeScene() {
+  const overlay = document.getElementById("aykutWelcomeOverlay");
+  const container = document.getElementById("welcomeVideoContainer");
+  const unmuteBtn = document.getElementById("btnUnmuteWelcome");
+  const closeBtn = document.getElementById("btnEnterArenaFromWelcome");
+
+  overlay.classList.add("active");
+
+  if (WELCOME_VIDEO_CONFIG.type === "mp4" && WELCOME_VIDEO_CONFIG.mp4Url) {
+    container.innerHTML = `
+      <video id="aykutWelcomeVideo" src="${WELCOME_VIDEO_CONFIG.mp4Url}" autoplay muted playsinline></video>
+    `;
+    const vid = document.getElementById("aykutWelcomeVideo");
+    vid.play().catch(() => {});
+    vid.onended = () => closeAykutWelcomeScene();
+
+    unmuteBtn.onclick = () => {
+      vid.muted = false;
+      vid.volume = 1.0;
+      vid.play().catch(() => {});
+      unmuteBtn.textContent = "🔊 Ses Açık";
+      unmuteBtn.disabled = true;
+    };
+  } else {
+    // YouTube embed oynatıcı (Aykut Elmas Hoşgeldiniz sahnesi)
+    const embedSrc = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(WELCOME_VIDEO_CONFIG.youtubeSearchQuery)}&autoplay=1&mute=1&rel=0&playsinline=1&enablejsapi=1`;
+    container.innerHTML = `
+      <iframe
+        id="aykutWelcomeIframe"
+        src="${embedSrc}"
+        title="Aykut Elmas Hoşgeldiniz"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    `;
+
+    unmuteBtn.onclick = () => {
+      const iframe = document.getElementById("aykutWelcomeIframe");
+      if (iframe) {
+        iframe.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(WELCOME_VIDEO_CONFIG.youtubeSearchQuery)}&autoplay=1&mute=0&rel=0&playsinline=1`;
+      }
+      unmuteBtn.textContent = "🔊 Ses Açık";
+      unmuteBtn.disabled = true;
+    };
+  }
+
+  closeBtn.onclick = () => closeAykutWelcomeScene();
+}
+
+function closeAykutWelcomeScene() {
+  const overlay = document.getElementById("aykutWelcomeOverlay");
+  const container = document.getElementById("welcomeVideoContainer");
+  overlay.classList.remove("active");
+  container.innerHTML = "";
+  const nameInput = document.getElementById("playerNameInput");
+  if (nameInput) nameInput.focus();
+}
+
+// ============================================================================
+// 1. TIKLAMA SIRASINA GÖRE PUANLAMA TABLOSU (RANK_POINTS)
+// ============================================================================
+const RANK_POINTS = [10, 8, 6, 4, 3, 3, 3, 3];
+
+function getPointsForCorrectRank(zeroBasedRank) {
+  if (zeroBasedRank < 0) return 0;
+  return zeroBasedRank < RANK_POINTS.length ? RANK_POINTS[zeroBasedRank] : 3;
+}
+
+// ============================================================================
+// 2. KATEGORİ TEMALARI VE SÜRE AYARLARI
 // ============================================================================
 const CATEGORY_CONFIG = {
   "Mimari & Yapılar": {
@@ -801,7 +1079,7 @@ const CATEGORY_CONFIG = {
   },
   "Müzik & Sanatçı": {
     icon: "🎵",
-    duration: 7, // 7 saniye
+    duration: 7,
     bg: "linear-gradient(135deg, #3b0722 0%, #831843 48%, #2e1065 100%)",
     overlay: "radial-gradient(circle at 75% 30%, rgba(244, 114, 182, 0.34), transparent 65%)",
     border: "rgba(244, 114, 182, 0.45)"
@@ -840,6 +1118,20 @@ const CATEGORY_CONFIG = {
     bg: "linear-gradient(135deg, #062832 0%, #0e7490 48%, #0f172a 100%)",
     overlay: "radial-gradient(circle at 20% 80%, rgba(34, 211, 238, 0.3), transparent 65%)",
     border: "rgba(34, 211, 238, 0.38)"
+  },
+  "Coğrafya": {
+    icon: "🧭",
+    duration: 20,
+    bg: "linear-gradient(135deg, #07261f 0%, #0f766e 48%, #0f172a 100%)",
+    overlay: "radial-gradient(circle at 75% 25%, rgba(45, 212, 191, 0.3), transparent 65%)",
+    border: "rgba(45, 212, 191, 0.4)"
+  },
+  "Sinema & Dizi": {
+    icon: "🎬",
+    duration: 20,
+    bg: "linear-gradient(135deg, #2a0a18 0%, #9d174d 48%, #18181b 100%)",
+    overlay: "radial-gradient(circle at 25% 75%, rgba(251, 113, 133, 0.3), transparent 65%)",
+    border: "rgba(251, 113, 133, 0.4)"
   }
 };
 
@@ -858,7 +1150,7 @@ function applyCategoryTheme(category) {
 }
 
 // ============================================================================
-// 2. GENİŞLETİLMİŞ VEKTÖREL ŞANTİYE / MALZEME & KESİT İLLÜSTRASYONLARI
+// 3. VEKTÖREL ŞANTİYE / MALZEME & KESİT İLLÜSTRASYONLARI
 // ============================================================================
 function svgDataUri(svgContent) {
   return "data:image/svg+xml;utf8," + encodeURIComponent(svgContent.trim());
@@ -964,11 +1256,8 @@ const MATERIAL_SVGS = {
   paspayiTakoz: svgDataUri(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
       <rect width="400" height="300" fill="#0f172a"/>
-      <!-- Kalıp yüzeyi -->
       <rect x="40" y="220" width="320" height="22" fill="#78350f" stroke="#b45309" stroke-width="2"/>
-      <!-- Donatı çubuğu -->
       <rect x="40" y="138" width="320" height="22" rx="4" fill="#94a3b8"/>
-      <!-- Plastik / Beton Paspayı Takozu -->
       <path d="M 165 220 L 180 158 H 220 L 235 220 Z" fill="#38bdf8" fill-opacity="0.85" stroke="#bae6fd" stroke-width="2"/>
       <circle cx="200" cy="149" r="15" fill="none" stroke="#38bdf8" stroke-width="5"/>
       <line x1="265" y1="160" x2="265" y2="220" stroke="#fbbf24" stroke-width="2.5"/>
@@ -999,7 +1288,6 @@ const MATERIAL_SVGS = {
       <polygon points="80,100 250,60 330,95 160,135" fill="#ea580c"/>
       <polygon points="80,100 160,135 160,235 80,200" fill="#c2410c"/>
       <polygon points="160,135 330,95 330,195 160,235" fill="#9a3412"/>
-      <!-- Delikler -->
       <g fill="#292524">
         <rect x="180" y="140" width="24" height="16" rx="2" transform="skewY(-13)"/>
         <rect x="215" y="140" width="24" height="16" rx="2" transform="skewY(-13)"/>
@@ -1015,12 +1303,9 @@ const MATERIAL_SVGS = {
   foreKazik: svgDataUri(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
       <rect width="400" height="300" fill="#0f172a"/>
-      <!-- Zemin katmanları -->
       <rect x="40" y="90" width="320" height="75" fill="#78350f" opacity="0.6"/>
       <rect x="40" y="165" width="320" height="105" fill="#451a03" opacity="0.8"/>
-      <!-- Radye temel başlığı -->
       <rect x="70" y="65" width="260" height="28" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2"/>
-      <!-- Kazık gövdeleri -->
       <rect x="115" y="93" width="38" height="165" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
       <rect x="247" y="93" width="38" height="165" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
       <line x1="125" y1="93" x2="125" y2="255" stroke="#f97316" stroke-width="2" stroke-dasharray="5 3"/>
@@ -1032,60 +1317,48 @@ const MATERIAL_SVGS = {
   drenajLevhasi: svgDataUri(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
       <rect width="400" height="300" fill="#111827"/>
-      <!-- Perde duvar -->
       <rect x="95" y="45" width="60" height="210" fill="#64748b"/>
-      <!-- Bitüm su yalıtımı -->
       <rect x="155" y="45" width="12" height="210" fill="#090d16"/>
-      <!-- Kabarcıklı HDPE drenaj levhası -->
       <rect x="167" y="45" width="14" height="210" fill="#991b1b"/>
       <g fill="#dc2626">
         <circle cx="184" cy="65" r="6"/><circle cx="184" cy="90" r="6"/><circle cx="184" cy="115" r="6"/>
         <circle cx="184" cy="140" r="6"/><circle cx="184" cy="165" r="6"/><circle cx="184" cy="190" r="6"/>
         <circle cx="184" cy="215" r="6"/><circle cx="184" cy="240" r="6"/>
       </g>
-      <!-- Dolgu toprağı -->
       <rect x="192" y="45" width="120" height="210" fill="#713f12" opacity="0.55"/>
     </svg>
   `),
   neoprenMesnet: svgDataUri(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
       <rect width="400" height="300" fill="#0f172a"/>
-      <!-- Üst kiriş -->
       <rect x="80" y="65" width="240" height="55" rx="4" fill="#94a3b8"/>
-      <!-- Elastomerik + çelik plakalı katmanlı mesnet -->
       <rect x="135" y="120" width="130" height="12" fill="#1e293b"/>
       <rect x="135" y="132" width="130" height="5" fill="#38bdf8"/>
       <rect x="135" y="137" width="130" height="12" fill="#1e293b"/>
       <rect x="135" y="149" width="130" height="5" fill="#38bdf8"/>
       <rect x="135" y="154" width="130" height="12" fill="#1e293b"/>
-      <!-- Alt kolon başlığı -->
       <rect x="115" y="166" width="170" height="75" rx="4" fill="#64748b"/>
     </svg>
   `),
   karotNumunesi: svgDataUri(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
       <rect width="400" height="300" fill="#18181b"/>
-      <!-- Silindirik karot numunesi -->
       <path d="M 150 75 V 225 A 50 18 0 0 0 250 225 V 75 Z" fill="#94a3b8"/>
       <ellipse cx="200" cy="75" rx="50" ry="18" fill="#cbd5e1" stroke="#e2e8f0" stroke-width="2"/>
-      <!-- Agrega taşları ve kesilmiş donatı izi -->
       <circle cx="175" cy="120" r="7" fill="#475569"/><circle cx="220" cy="145" r="9" fill="#334155"/>
       <circle cx="185" cy="180" r="8" fill="#475569"/><circle cx="215" cy="205" r="6" fill="#334155"/>
       <ellipse cx="200" cy="150" rx="10" ry="6" fill="#ea580c"/>
     </svg>
   `),
-  nivоMira: svgDataUri(`
+  nivoMira: svgDataUri(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
       <rect width="400" height="300" fill="#0f172a"/>
-      <!-- Optik Nivo -->
       <rect x="75" y="110" width="95" height="34" rx="6" fill="#eab308"/>
       <rect x="170" y="115" width="18" height="24" rx="2" fill="#38bdf8"/>
       <line x1="122" y1="144" x2="90" y2="255" stroke="#cbd5e1" stroke-width="5"/>
       <line x1="122" y1="144" x2="154" y2="255" stroke="#cbd5e1" stroke-width="5"/>
       <line x1="122" y1="144" x2="122" y2="255" stroke="#94a3b8" stroke-width="4"/>
-      <!-- Yatay Bakış Çizgisi -->
       <line x1="188" y1="127" x2="290" y2="127" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4"/>
-      <!-- Mira Cetveli -->
       <rect x="290" y="45" width="26" height="210" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
       <g fill="#ef4444">
         <rect x="290" y="60" width="14" height="10"/><rect x="290" y="85" width="14" height="10"/>
@@ -1098,10 +1371,9 @@ const MATERIAL_SVGS = {
 };
 
 // ============================================================================
-// 3. GÜNCEL POPÜLER TÜRKÇE & YABANCI HİTLER + KLASİKLER (MÜZİK HAVUZU)
+// 4. GÜNCEL POPÜLER TÜRKÇE & YABANCI HİTLER + KLASİKLER (MÜZİK HAVUZU)
 // ============================================================================
 const VERIFIED_REAL_ARTIST_TRACKS = [
-  // Güncel Türkçe Pop / Rap / Alternatif Hit Sanatçılar
   { artist: "BLOK3", query: "BLOK3 Kayıp Kalp", options: ["BLOK3", "Lvbel C5", "Uzi", "Çakal"], answer: 0 },
   { artist: "BLOK3", query: "BLOK3 Aklına Ben Geleceğim", options: ["Sefo", "BLOK3", "Motive", "Ati242"], answer: 1 },
   { artist: "Mert Demir", query: "Mert Demir Ateşe Düştüm", options: ["Emir Can İğrek", "Semicenk", "Mert Demir", "Mabel Matiz"], answer: 2 },
@@ -1122,8 +1394,6 @@ const VERIFIED_REAL_ARTIST_TRACKS = [
   { artist: "Hande Yener", query: "Hande Yener Benden Sonra", options: ["Demet Akalın", "Hande Yener", "Gülşen", "Ajda Pekkan"], answer: 1 },
   { artist: "Gülşen", query: "Gülşen Lolita", options: ["Hadise", "Sertab Erener", "Gülşen", "İrem Derici"], answer: 2 },
   { artist: "Manifest", query: "Manifest Zamansızdık", options: ["Manifest", "Hepsi", "Big5", "Kızılcık"], answer: 0 },
-
-  // Efsane Türkçe Klasikler
   { artist: "Tarkan", query: "Tarkan Şımarık", options: ["Tarkan", "Mustafa Sandal", "Kenan Doğulu", "Serdar Ortaç"], answer: 0 },
   { artist: "Sezen Aksu", query: "Sezen Aksu Gülümse", options: ["Ajda Pekkan", "Sezen Aksu", "Sertab Erener", "Nazan Öncel"], answer: 1 },
   { artist: "Müslüm Gürses", query: "Müslüm Gürses Nilüfer", options: ["İbrahim Tatlıses", "Ferdi Tayfur", "Müslüm Gürses", "Orhan Gencebay"], answer: 2 },
@@ -1131,8 +1401,6 @@ const VERIFIED_REAL_ARTIST_TRACKS = [
   { artist: "Duman", query: "Duman Senden Daha Güzel", options: ["Mor ve Ötesi", "Duman", "athena", "maNga"], answer: 1 },
   { artist: "Mor ve Ötesi", query: "Mor ve Ötesi Bir Derdim Var", options: ["Teoman", "Gripin", "Mor ve Ötesi", "Şebnem Ferah"], answer: 2 },
   { artist: "Ceza", query: "Ceza Holocaust", options: ["Sagopa Kajmer", "Ezhel", "Ceza", "Fuat Ergin"], answer: 2 },
-
-  // Güncel Global Pop & Dünya Hitleri
   { artist: "Sabrina Carpenter", query: "Sabrina Carpenter Espresso", options: ["Sabrina Carpenter", "Ariana Grande", "Olivia Rodrigo", "Dua Lipa"], answer: 0 },
   { artist: "Billie Eilish", query: "Billie Eilish Birds of a Feather", options: ["Lana Del Rey", "Billie Eilish", "Lorde", "Tate McRae"], answer: 1 },
   { artist: "Lady Gaga", query: "Lady Gaga Die With A Smile", options: ["Taylor Swift", "Katy Perry", "Lady Gaga", "Miley Cyrus"], answer: 2 },
@@ -1146,10 +1414,9 @@ const VERIFIED_REAL_ARTIST_TRACKS = [
 ];
 
 // ============================================================================
-// 4. GENİŞLETİLMİŞ RESİMLİ MİMARİ, RESİMLİ İNŞAAT & DİĞER KATEGORİLER
+// 5. YERLEŞİK SORU HAVUZU
 // ============================================================================
 const STATIC_QUESTIONS = [
-  // ================= RESİMLİ MİMARİ & YAPILAR (18 GÖRSELLİ SORU) =================
   {
     category: "Mimari & Yapılar",
     question: "828 metre yüksekliğiyle dünyanın en yüksek gökdeleni olan ve görselde yer alan bu ikonik yapı hangisidir?",
@@ -1295,7 +1562,7 @@ const STATIC_QUESTIONS = [
     answer: 1
   },
 
-  // ================= RESİMLİ İNŞAAT & MALZEME (18 SORU: 15 GÖRSELLİ + 3 TEKNİK) =================
+  // ================= İNŞAAT & MALZEME =================
   {
     category: "İnşaat & Malzeme",
     question: "Görselde yüzeyi çıkıntılı (dişli) olarak üretilen ve beton ile aderansı (kenetlenmeyi) artırarak sıyrılmayı önleyen yapı malzemesi hangisidir?",
@@ -1481,7 +1748,7 @@ const STATIC_QUESTIONS = [
   {
     category: "İnşaat & Malzeme",
     question: "Görselde şantiyede kot farklarını belirlemek ve tesviye ölçümleri yapmak için optik nivo ile birlikte okunan dereceli ölçü cetveline ne ad verilir?",
-    imageUrl: MATERIAL_SVGS.nivоMira,
+    imageUrl: MATERIAL_SVGS.nivoMira,
     imageTag: "🔭 Harita & Ölçme",
     options: [
       "Jalon",
@@ -1525,7 +1792,7 @@ const STATIC_QUESTIONS = [
     answer: 1
   },
 
-  // ================= BULMACA (42 sn) =================
+  // ================= BULMACA =================
   {
     category: "Bulmaca",
     question: "Bir yarışta ikinciyi geçersen kaçıncı sıraya yerleşirsin?",
@@ -1581,7 +1848,7 @@ const STATIC_QUESTIONS = [
     answer: 1
   },
 
-  // ================= SPOR (20 sn) =================
+  // ================= SPOR =================
   {
     category: "Spor",
     question: "Fenerbahçe SK hangi yıl kurulmuştur?",
@@ -1613,7 +1880,7 @@ const STATIC_QUESTIONS = [
     answer: 1
   },
 
-  // ================= GENEL KÜLTÜR (20 sn) =================
+  // ================= GENEL KÜLTÜR =================
   {
     category: "Genel Kültür",
     question: "Türk Lirası'ndan altı sıfır hangi yıl atılmıştır?",
@@ -1639,7 +1906,7 @@ const STATIC_QUESTIONS = [
     answer: 1
   },
 
-  // ================= TARİH (22 sn) =================
+  // ================= TARİH =================
   {
     category: "Tarih",
     question: "İstanbul'un fethi hangi tarihte gerçekleşmiştir?",
@@ -1659,7 +1926,7 @@ const STATIC_QUESTIONS = [
     answer: 1
   },
 
-  // ================= BİLİM & TEKNOLOJİ (22 sn) =================
+  // ================= BİLİM & TEKNOLOJİ =================
   {
     category: "Bilim & Teknoloji",
     question: "Periyodik tabloda atom numarası 79 olan ve 'Au' sembolüyle gösterilen element hangisidir?",
@@ -1677,14 +1944,244 @@ const STATIC_QUESTIONS = [
     question: "Güneş sistemindeki en büyük gezegen hangisidir?",
     options: ["Satürn", "Neptün", "Jüpiter", "Uranüs"],
     answer: 2
+  },
+
+  // ================= COĞRAFYA =================
+  {
+    category: "Coğrafya",
+    question: "Türkiye'nin yüzölçümü en büyük ili hangisidir?",
+    options: ["Ankara", "Konya", "Sivas", "Erzurum"],
+    answer: 1
+  },
+  {
+    category: "Coğrafya",
+    question: "Dünyanın en uzun nehri olarak kabul edilen nehir hangisidir?",
+    options: ["Amazon Nehri", "Nil Nehri", "Yangtze Nehri", "Mississippi Nehri"],
+    answer: 1
+  },
+  {
+    category: "Coğrafya",
+    question: "Kaz Dağları (İda Dağı) hangi iki bölge arasında yer alır?",
+    options: ["Marmara ve Ege", "Ege ve Akdeniz", "Marmara ve Karadeniz", "İç Anadolu ve Akdeniz"],
+    answer: 0
+  },
+
+  // ================= SİNEMA & DİZİ =================
+  {
+    category: "Sinema & Dizi",
+    question: "Cem Yılmaz'ın yazıp başrolünde yer aldığı 'G.O.R.A.' filminde Arif'in uzaydaki sadık robot arkadaşı kimdir?",
+    options: ["216", "Kuvayi", "Garavel", "Logar"],
+    answer: 0
+  },
+  {
+    category: "Sinema & Dizi",
+    question: "Christopher Nolan'ın yönettiği 'Inception' (Başlangıç) filminde rüya katmanlarını ayırt etmek için kullanılan totem nedir?",
+    options: ["Zar", "Topaç", "Saat", "Pusula"],
+    answer: 1
+  },
+  {
+    category: "Sinema & Dizi",
+    question: "'Züğürt Ağa' filminde Haraptar köyünün ağasını canlandıran usta oyuncu kimdir?",
+    options: ["Kemal Sunal", "Şener Şen", "İlyas Salman", "Münir Özkul"],
+    answer: 1
   }
 ];
 
 // ============================================================================
-// 5. GERÇEK SANATÇI SES ÖNİZLEMELERİNİ YÜKLEME VE DOĞRULAMA
+// 6. TEKRAR ÖNLEYİCİ SORU HAFIZASI (ANTI-REPEAT)
 // ============================================================================
+const STORAGE_KEYS = {
+  askedQuestions: "bilgi_arenasi_asked_v1",
+  aiGeneratedPool: "bilgi_arenasi_ai_pool_v1",
+  aiProvider: "bilgi_arenasi_ai_provider",
+  aiApiKey: "bilgi_arenasi_ai_key"
+};
+
+function getQuestionFingerprint(q) {
+  const base = `${(q.category || "").trim()}|${(q.question || "").trim().toLowerCase()}`;
+  return base.replace(/\s+/g, " ");
+}
+
+function loadAskedSet() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.askedQuestions);
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function saveAskedSet(setObj) {
+  try {
+    const trimmed = Array.from(setObj).slice(-350);
+    localStorage.setItem(STORAGE_KEYS.askedQuestions, JSON.stringify(trimmed));
+  } catch (e) {}
+}
+
+function markQuestionsAsAsked(questionsList) {
+  const asked = loadAskedSet();
+  questionsList.forEach((q) => asked.add(getQuestionFingerprint(q)));
+  saveAskedSet(asked);
+  updateAntiRepeatUI();
+}
+
+function loadAiQuestionPool() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.aiGeneratedPool);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveAiQuestionPool(list) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.aiGeneratedPool, JSON.stringify(list.slice(-200)));
+  } catch (e) {}
+}
+
+let aiGeneratedQuestions = loadAiQuestionPool();
 let verifiedMusicQuestions = [];
 
+function getCombinedFullPool() {
+  let pool = [...STATIC_QUESTIONS, ...aiGeneratedQuestions];
+  if (verifiedMusicQuestions.length > 0) {
+    pool = pool.concat(verifiedMusicQuestions);
+  }
+  return pool;
+}
+
+function updateAntiRepeatUI() {
+  const asked = loadAskedSet();
+  const fullPool = getCombinedFullPool();
+  const unaskedCount = fullPool.filter((q) => !asked.has(getQuestionFingerprint(q))).length;
+
+  const statsEl = document.getElementById("antiRepeatStats");
+  if (statsEl) {
+    statsEl.textContent = `${asked.size} soru hafızada • ${unaskedCount} sorulmamış soru hazır`;
+  }
+  const aiBadge = document.getElementById("aiPoolCountBadge");
+  if (aiBadge) {
+    aiBadge.textContent = `AI Havuzu: ${aiGeneratedQuestions.length} Soru`;
+  }
+}
+
+// ============================================================================
+// 7. ONLINE YAPAY ZEKÂ SORU ÜRETİCİ (GEMINI & OPENAI DESTEĞİ)
+// ============================================================================
+async function generateQuestionsWithAI(provider, apiKey, categories, count) {
+  const asked = loadAskedSet();
+  const existingTitles = getCombinedFullPool()
+    .filter((q) => categories.includes(q.category) && asked.has(getQuestionFingerprint(q)))
+    .slice(-30)
+    .map((q) => q.question)
+    .join(" | ");
+
+  const promptText = `Sen profesyonel bir bilgi yarışması soru yazarısın.
+Aşağıdaki kategorilerden rastgele ve dengeli dağılımla tam ${count} adet Türkçe çoktan seçmeli soru üret:
+Kategoriler: ${categories.join(", ")}
+
+Kurallar:
+1. Her soru mutlaka yukarıdaki kategorilerden birine ait olmalı ("category" alanı birebir aynı yazılmalı).
+2. Her sorunun 4 adet şıkkı ("options") ve 0-3 arası doğru cevap indeksi ("answer") olmalı.
+3. Şıklar kısa, net ve çeldiricileri mantıklı olmalı; bilgi kesin doğru olmalı.
+4. Daha önce sorulan şu sorularla aynı veya çok benzer sorular üretme: ${existingTitles || "Yok"}
+5. Yalnızca aşağıdaki JSON dizisi formatında yanıt ver, başka açıklama yazma:
+[
+  {
+    "category": "Kategori Adı",
+    "question": "Soru metni?",
+    "options": ["A şıkkı", "B şıkkı", "C şıkkı", "D şıkkı"],
+    "answer": 0
+  }
+]`;
+
+  let rawText = "";
+
+  if (provider === "gemini") {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: {
+          temperature: 0.85,
+          responseMimeType: "application/json"
+        }
+      })
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.error?.message || `Gemini HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  } else {
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        temperature: 0.85,
+        messages: [
+          { role: "system", content: "Yanıtı yalnızca geçerli bir JSON dizisi olarak döndür." },
+          { role: "user", content: promptText }
+        ]
+      })
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.error?.message || `OpenAI HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    rawText = data?.choices?.[0]?.message?.content || "";
+  }
+
+  const cleaned = rawText.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+  const parsed = JSON.parse(cleaned);
+  if (!Array.isArray(parsed)) throw new Error("Yapay zekâ geçerli bir soru listesi döndürmedi.");
+
+  const validQuestions = [];
+  const existingFingerprints = new Set(getCombinedFullPool().map(getQuestionFingerprint));
+
+  parsed.forEach((item) => {
+    if (
+      item &&
+      typeof item.question === "string" &&
+      Array.isArray(item.options) &&
+      item.options.length === 4 &&
+      typeof item.answer === "number" &&
+      item.answer >= 0 &&
+      item.answer <= 3
+    ) {
+      const matchedCat = categories.includes(item.category) ? item.category : categories[0];
+      const normalized = {
+        category: matchedCat,
+        question: item.question.trim(),
+        options: item.options.map((o) => String(o).trim()),
+        answer: item.answer,
+        isAiGenerated: true
+      };
+      const fp = getQuestionFingerprint(normalized);
+      if (!existingFingerprints.has(fp)) {
+        existingFingerprints.add(fp);
+        validQuestions.push(normalized);
+      }
+    }
+  });
+
+  return validQuestions;
+}
+
+// ============================================================================
+// 8. GERÇEK SANATÇI SES ÖNİZLEMELERİNİ YÜKLEME VE DOĞRULAMA
+// ============================================================================
 async function loadRealArtistQuestions() {
   const results = [];
   const forbiddenKeywords = ["karaoke", "tribute", "cover", "remix", "instrumental", "ai ", "synthesizer", "midi", "8-bit", "lullaby"];
@@ -1718,10 +2215,11 @@ async function loadRealArtistQuestions() {
 
   await Promise.all(tasks);
   verifiedMusicQuestions = results;
+  updateAntiRepeatUI();
 }
 
 // ============================================================================
-// 6. ÇOK OYUNCULU AĞ (PEERJS) VE OYUN DURUMU
+// 9. ÇOK OYUNCULU AĞ (PEERJS) VE OYUN DURUMU
 // ============================================================================
 let peer = null;
 let isHost = false;
@@ -1741,6 +2239,7 @@ let qDuration = 25;
 let timerInterval = null;
 let hasAnsweredCurrent = false;
 let currentAnswers = {};
+let correctAnswerOrder = [];
 let myMistakes = [];
 let snippetAudio = null;
 let snippetPlayed = false;
@@ -1830,12 +2329,69 @@ async function initPeer(customId = null) {
 }
 
 // ============================================================================
-// 7. ODA KURMA VE KATILMA
+// 10. ODA KURMA, KATILMA VE AI / ANTI-REPEAT ETKİLEŞİMLERİ
 // ============================================================================
 window.addEventListener("DOMContentLoaded", () => {
   loadRealArtistQuestions();
   renderCategoryChips();
+  updateAntiRepeatUI();
 
+  const savedProvider = localStorage.getItem(STORAGE_KEYS.aiProvider);
+  const savedKey = localStorage.getItem(STORAGE_KEYS.aiApiKey);
+  if (savedProvider) document.getElementById("aiProviderSelect").value = savedProvider;
+  if (savedKey) document.getElementById("aiApiKeyInput").value = savedKey;
+
+  document.getElementById("btnResetAntiRepeat").onclick = () => {
+    localStorage.removeItem(STORAGE_KEYS.askedQuestions);
+    updateAntiRepeatUI();
+    const statsEl = document.getElementById("antiRepeatStats");
+    statsEl.textContent = "Hafıza sıfırlandı! Tüm sorular yeniden sorulabilir.";
+  };
+
+  document.getElementById("btnGenerateAiQuestions").onclick = async () => {
+    const provider = document.getElementById("aiProviderSelect").value;
+    const apiKey = document.getElementById("aiApiKeyInput").value.trim();
+    const count = parseInt(document.getElementById("aiBatchCountSelect").value, 10) || 10;
+    const statusEl = document.getElementById("aiGenStatus");
+    const btn = document.getElementById("btnGenerateAiQuestions");
+
+    if (!apiKey) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = "Lütfen önce geçerli bir Gemini veya OpenAI API anahtarı gir.";
+      return;
+    }
+
+    localStorage.setItem(STORAGE_KEYS.aiProvider, provider);
+    localStorage.setItem(STORAGE_KEYS.aiApiKey, apiKey);
+
+    const activeCats = Array.from(selectedCategories).filter((c) => c !== "Müzik & Sanatçı");
+    const targetCats = activeCats.length > 0 ? activeCats : ["Genel Kültür", "Bilim & Teknoloji"];
+
+    btn.disabled = true;
+    statusEl.style.color = "#fde047";
+    statusEl.textContent = `${provider === "gemini" ? "Gemini" : "OpenAI"} ile ${count} özgün soru üretiliyor...`;
+
+    try {
+      const created = await generateQuestionsWithAI(provider, apiKey, targetCats, count);
+      if (created.length === 0) {
+        statusEl.style.color = "#fda4af";
+        statusEl.textContent = "Yeni benzersiz soru eklenemedi, tekrar dene.";
+      } else {
+        aiGeneratedQuestions = aiGeneratedQuestions.concat(created);
+        saveAiQuestionPool(aiGeneratedQuestions);
+        updateAntiRepeatUI();
+        statusEl.style.color = "#86efac";
+        statusEl.textContent = `✓ ${created.length} yeni benzersiz soru havuza eklendi!`;
+      }
+    } catch (err) {
+      statusEl.style.color = "#fda4af";
+      statusEl.textContent = `Hata: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // Davet bağlantısıyla gelindiyse Aykut Elmas "Hoşgeldiniz" sahnesini aç
   const urlRoom = getRoomParamFromUrl();
   if (urlRoom) {
     document.getElementById("joinRoomNotice").style.display = "block";
@@ -1843,6 +2399,7 @@ window.addEventListener("DOMContentLoaded", () => {
     document.getElementById("roomCodeInput").value = urlRoom;
     document.getElementById("entryActions").style.display = "none";
     document.getElementById("manualJoinBox").style.display = "block";
+    openAykutWelcomeScene();
   }
 
   document.getElementById("btnShowJoin").onclick = () => {
@@ -1871,7 +2428,7 @@ window.addEventListener("DOMContentLoaded", () => {
       await initPeer(code);
       isHost = true;
       roomCode = code;
-      players = [{ id: myId, name: myName, isHost: true, score: 0, lastDelta: 0 }];
+      players = [{ id: myId, name: myName, isHost: true, score: 0, lastDelta: 0, lastRank: null }];
 
       peer.on("connection", (conn) => {
         conn.on("open", () => {
@@ -1939,7 +2496,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btnBackToLobby").onclick = () => {
     applyCategoryTheme(null);
     if (isHost) {
-      players.forEach((p) => { p.score = 0; p.lastDelta = 0; });
+      players.forEach((p) => { p.score = 0; p.lastDelta = 0; p.lastRank = null; });
       broadcast({ type: "RETURN_LOBBY", players });
       setupLobbyUI();
     } else {
@@ -1950,6 +2507,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 function setupLobbyUI() {
   applyCategoryTheme(null);
+  updateAntiRepeatUI();
   document.getElementById("lobbyRoomCode").textContent = roomCode;
   document.getElementById("inviteLinkInput").value = buildInviteLink(roomCode);
   document.getElementById("modSettings").style.display = isHost ? "block" : "none";
@@ -1960,13 +2518,13 @@ function setupLobbyUI() {
 }
 
 // ============================================================================
-// 8. HOST VE CLIENT MESAJ YÖNETİMİ
+// 11. HOST VE CLIENT MESAJ YÖNETİMİ
 // ============================================================================
 function handleHostReceive(senderId, msg) {
   if (msg.type === "JOIN") {
     if (players.length >= 8) return;
     if (!players.find((p) => p.id === senderId)) {
-      players.push({ id: senderId, name: msg.name, isHost: false, score: 0, lastDelta: 0 });
+      players.push({ id: senderId, name: msg.name, isHost: false, score: 0, lastDelta: 0, lastRank: null });
     }
     renderLobbyPlayers();
     broadcast({ type: "LOBBY_UPDATE", players });
@@ -1996,7 +2554,7 @@ function handleClientReceive(msg) {
 }
 
 // ============================================================================
-// 9. OYUN AKIŞI, GÖRSEL & SES YÖNETİMİ VE ANINDA CEVAP GÖSTERİMİ
+// 12. OYUN AKIŞI, ANTI-REPEAT SEÇİM VE TIKLAMA SIRALI PUANLAMA
 // ============================================================================
 function shuffle(arr) {
   const a = [...arr];
@@ -2009,18 +2567,26 @@ function shuffle(arr) {
 
 function startNewMatch() {
   const count = parseInt(document.getElementById("questionCountSelect").value, 10) || 15;
-  let pool = STATIC_QUESTIONS.filter((q) => selectedCategories.has(q.category));
+  let categoryPool = getCombinedFullPool().filter((q) => selectedCategories.has(q.category));
 
-  if (selectedCategories.has("Müzik & Sanatçı") && verifiedMusicQuestions.length > 0) {
-    pool = pool.concat(verifiedMusicQuestions);
+  if (categoryPool.length === 0) {
+    categoryPool = getCombinedFullPool();
   }
 
-  if (pool.length === 0) {
-    pool = [...STATIC_QUESTIONS];
+  const askedSet = loadAskedSet();
+  const unasked = categoryPool.filter((q) => !askedSet.has(getQuestionFingerprint(q)));
+  const alreadyAsked = categoryPool.filter((q) => askedSet.has(getQuestionFingerprint(q)));
+
+  let selectedQuestions = shuffle(unasked).slice(0, count);
+  if (selectedQuestions.length < count) {
+    const needed = count - selectedQuestions.length;
+    selectedQuestions = selectedQuestions.concat(shuffle(alreadyAsked).slice(0, needed));
   }
 
-  gameQuestions = shuffle(pool).slice(0, count);
-  players.forEach((p) => { p.score = 0; p.lastDelta = 0; });
+  gameQuestions = selectedQuestions;
+  markQuestionsAsAsked(gameQuestions);
+
+  players.forEach((p) => { p.score = 0; p.lastDelta = 0; p.lastRank = null; });
   myMistakes = [];
   currentQIndex = 0;
 
@@ -2033,7 +2599,11 @@ function sendQuestionToAll(index, isFirst = false) {
   const duration = cfg.duration;
 
   currentAnswers = {};
-  players.forEach((p) => (p.lastDelta = 0));
+  correctAnswerOrder = [];
+  players.forEach((p) => {
+    p.lastDelta = 0;
+    p.lastRank = null;
+  });
 
   const payload = {
     type: isFirst ? "START_MATCH" : "NEXT_QUESTION",
@@ -2063,13 +2633,13 @@ function renderQuestionScreen(q, index, total, duration) {
   applyCategoryTheme(q.category);
 
   const cfg = CATEGORY_CONFIG[q.category] || { icon: "❓" };
-  document.getElementById("gameCategoryBadge").textContent = `${cfg.icon} ${q.category}`;
+  const aiTag = q.isAiGenerated ? " • 🤖 AI" : "";
+  document.getElementById("gameCategoryBadge").textContent = `${cfg.icon} ${q.category}${aiTag}`;
   document.getElementById("gameProgressBadge").textContent = `Soru ${index + 1} / ${total}`;
   document.getElementById("gameTimerBadge").textContent = `⏱ ${duration} sn`;
   document.getElementById("questionText").textContent = q.question;
-  document.getElementById("gameStatusBanner").textContent = "Cevabını seç!";
+  document.getElementById("gameStatusBanner").textContent = "İlk doğru bilen 10 puan alır! Cevabını seç!";
 
-  // Görsel soru alanı
   const layout = document.getElementById("questionMediaLayout");
   const imgFrame = document.getElementById("questionImageFrame");
   const imgEl = document.getElementById("questionImage");
@@ -2086,7 +2656,6 @@ function renderQuestionScreen(q, index, total, duration) {
     imgEl.src = "";
   }
 
-  // Müzik sorusu alanı (7 sn süre, 3.5 sn gerçek sanatçı kesiti)
   const audioBox = document.getElementById("audioBox");
   const playBtn = document.getElementById("btnPlaySnippet");
   const eqBars = document.getElementById("eqBars");
@@ -2119,7 +2688,6 @@ function renderQuestionScreen(q, index, total, duration) {
     audioBox.style.display = "none";
   }
 
-  // Şıkları çiz
   const grid = document.getElementById("optionsGrid");
   grid.innerHTML = "";
   const letters = ["A", "B", "C", "D"];
@@ -2203,23 +2771,26 @@ function recordAnswer(playerId, optionIndex, elapsedSec) {
   if (currentAnswers[playerId]) return;
   const q = gameQuestions[currentQIndex];
   let points = 0;
+  let rankNumber = null;
 
   if (optionIndex === q.answer) {
-    const ratio = Math.max(0, Math.min(1, 1 - elapsedSec / qDuration));
-    points = Math.max(5, Math.round(5 + ratio * 5));
+    const rankIndex = correctAnswerOrder.length;
+    correctAnswerOrder.push(playerId);
+    points = getPointsForCorrectRank(rankIndex);
+    rankNumber = rankIndex + 1;
   }
 
-  currentAnswers[playerId] = { optionIndex, points };
+  currentAnswers[playerId] = { optionIndex, points, rankNumber, elapsedSec };
   const player = players.find((p) => p.id === playerId);
   if (player) {
     player.score += points;
     player.lastDelta = points;
+    player.lastRank = rankNumber;
   }
 
   const activePlayerIds = new Set(players.map((p) => p.id));
   const answeredActiveCount = Object.keys(currentAnswers).filter((id) => activePlayerIds.has(id)).length;
 
-  // Herkes cevapladığı anda süreyi beklemeden doğrudan cevabı ve skoru göster
   if (answeredActiveCount >= players.length && players.length > 0) {
     clearInterval(timerInterval);
     finishCurrentRound();
@@ -2270,8 +2841,9 @@ function showRoundResultScreen(correctIndex, correctText, updatedPlayers, isLast
     const row = document.createElement("div");
     row.className = "score-row" + (idx === 0 ? " top-1" : "");
     const delta = p.lastDelta || 0;
+    const rankTag = p.lastRank ? `${p.lastRank}. Doğru • ` : "";
     const deltaBadge = delta > 0
-      ? `<span class="delta-pill">+${delta}</span>`
+      ? `<span class="delta-pill">${rankTag}+${delta}</span>`
       : `<span class="delta-pill zero">+0</span>`;
     row.innerHTML = `
       <span><strong>#${idx + 1}</strong> ${escapeHtml(p.name)}</span>
