@@ -81,7 +81,7 @@
     z-index: 0;
   }
 
-  /* AYKUT ELMAS HOŞGELDİNİZ KARŞILAMA EKRANI */
+  /* DAVET KARŞILAMA EKRANI */
   .welcome-overlay {
     position: fixed;
     inset: 0;
@@ -158,7 +158,7 @@
 
   .welcome-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 10px;
   }
 
@@ -642,7 +642,7 @@
   }
 
   @media (max-width: 720px) {
-    .options-grid, .grid-2, .grid-3, .welcome-actions { grid-template-columns: 1fr; }
+    .options-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
     .question-media-layout.has-image { grid-template-columns: 1fr; }
     .image-frame { height: 205px; }
     .card { padding: 20px; }
@@ -797,15 +797,14 @@
 </head>
 <body>
 
-<!-- DAVET LİNKİYLE GELEN KULLANICILAR İÇİN AYKUT ELMAS "HOŞGELDİNİZ" SAHNESİ -->
+<!-- DAVET LİNKİYLE GELEN KULLANICILAR İÇİN KARŞILAMA VİDEOSU -->
 <div class="welcome-overlay" id="aykutWelcomeOverlay">
   <div class="welcome-modal">
     <div class="brand-pill" style="margin-bottom:8px;">🎬 Özel Davet Karşılaması</div>
     <div class="welcome-quote">“Hoş geldiniz...”</div>
-    <p class="welcome-sub">Oda davetiyle giriş yaptın! Arenaya geçmeden önce klasik karşılamayı izle.</p>
+    <p class="welcome-sub">Oda davetiyle giriş yaptın! Arenaya geçmeden önce karşılama videosunu izle.</p>
     <div class="welcome-video-wrap" id="welcomeVideoContainer"></div>
     <div class="welcome-actions">
-      <button class="btn btn-secondary" id="btnUnmuteWelcome" type="button">🔊 Sesi Aç</button>
       <button class="btn btn-primary" id="btnEnterArenaFromWelcome" type="button">🚀 Odaya Geç</button>
     </div>
   </div>
@@ -1036,7 +1035,7 @@
 
 <script>
 // ============================================================================
-// 0. MODERATÖR ŞİFRE KİLİDİ & AYKUT ELMAS "HOŞGELDİNİZ" SAHNESİ
+// 0. MODERATÖR ŞİFRE KİLİDİ & DAVET KARŞILAMA VİDEOSU (SES DİREKT AÇIK)
 // ============================================================================
 const MODERATOR_ACCESS_CODE = "NETA2026";
 const MOD_SESSION_KEY = "bilgi_arenasi_mod_unlocked_v1";
@@ -1057,54 +1056,37 @@ function setModeratorUnlocked() {
 
 const WELCOME_VIDEO_CONFIG = {
   type: "youtube",
-  youtubeId: "5qap5aO4i9A",
-  youtubeSearchQuery: "Aykut Elmas Hoşgeldiniz",
+  youtubeId: "2NNObv0WrCU",
   mp4Url: ""
 };
 
 function openAykutWelcomeScene() {
   const overlay = document.getElementById("aykutWelcomeOverlay");
   const container = document.getElementById("welcomeVideoContainer");
-  const unmuteBtn = document.getElementById("btnUnmuteWelcome");
   const closeBtn = document.getElementById("btnEnterArenaFromWelcome");
 
   overlay.classList.add("active");
 
   if (WELCOME_VIDEO_CONFIG.type === "mp4" && WELCOME_VIDEO_CONFIG.mp4Url) {
     container.innerHTML = `
-      <video id="aykutWelcomeVideo" src="${WELCOME_VIDEO_CONFIG.mp4Url}" autoplay muted playsinline></video>
+      <video id="aykutWelcomeVideo" src="${WELCOME_VIDEO_CONFIG.mp4Url}" autoplay playsinline></video>
     `;
     const vid = document.getElementById("aykutWelcomeVideo");
+    vid.muted = false;
+    vid.volume = 1.0;
     vid.play().catch(() => {});
     vid.onended = () => closeAykutWelcomeScene();
-
-    unmuteBtn.onclick = () => {
-      vid.muted = false;
-      vid.volume = 1.0;
-      vid.play().catch(() => {});
-      unmuteBtn.textContent = "🔊 Ses Açık";
-      unmuteBtn.disabled = true;
-    };
   } else {
-    const embedSrc = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(WELCOME_VIDEO_CONFIG.youtubeSearchQuery)}&autoplay=1&mute=1&rel=0&playsinline=1&enablejsapi=1`;
+    const embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(WELCOME_VIDEO_CONFIG.youtubeId)}?autoplay=1&mute=0&rel=0&playsinline=1`;
     container.innerHTML = `
       <iframe
         id="aykutWelcomeIframe"
         src="${embedSrc}"
-        title="Aykut Elmas Hoşgeldiniz"
+        title="Davet Karşılama Videosu"
         allow="autoplay; encrypted-media; picture-in-picture"
         allowfullscreen>
       </iframe>
     `;
-
-    unmuteBtn.onclick = () => {
-      const iframe = document.getElementById("aykutWelcomeIframe");
-      if (iframe) {
-        iframe.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(WELCOME_VIDEO_CONFIG.youtubeSearchQuery)}&autoplay=1&mute=0&rel=0&playsinline=1`;
-      }
-      unmuteBtn.textContent = "🔊 Ses Açık";
-      unmuteBtn.disabled = true;
-    };
   }
 
   closeBtn.onclick = () => closeAykutWelcomeScene();
@@ -1245,8 +1227,8 @@ const MATERIAL_SVGS = {
           <polygon points="20,165 34,165 24,199 10,199"/><polygon points="55,165 69,165 59,199 45,199"/>
           <polygon points="90,165 104,165 94,199 80,199"/><polygon points="125,165 139,165 129,199 115,199"/>
           <polygon points="160,165 174,165 164,199 150,199"/><polygon points="195,165 209,165 199,199 185,199"/>
-          <polygon points="230,165 244,165 234,199 220,199"/><polygon points="265,165 279,165 269,199 245,199"/>
-          <polygon points="300,165 314,165 304,199 290,199"/><polygon points="335,165 349,165 339,199 315,199"/>
+          <polygon points="230,165 244,165 234,199 220,199"/><polygon points="265,165 269,165 259,199 245,199"/>
+          <polygon points="300,165 314,165 304,199 290,199"/><polygon points="335,165 339,165 329,199 315,199"/>
         </g>
       </g>
     </svg>
