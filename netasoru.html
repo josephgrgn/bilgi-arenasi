@@ -2486,4 +2486,513 @@ window.addEventListener("DOMContentLoaded", () => {
       }
     } catch (err) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = `Hata: ${err.message
+      statusEl.textContent = `Hata: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  document.getElementById("btnShowJoin").onclick = () => {
+    document.getElementById("manualJoinBox").style.display = "block";
+  };
+
+  document.getElementById("btnCopyInvite").onclick = () => {
+    const inp = document.getElementById("inviteLinkInput");
+    inp.select();
+    navigator.clipboard.writeText(inp.value);
+    const btn = document.getElementById("btnCopyInvite");
+    btn.textContent = "Kopyalandı ✓";
+    setTimeout(() => (btn.textContent = "Kopyala"), 2000);
+  };
+
+  document.getElementById("btnCreateRoom").onclick = async () => {
+    if (!isModeratorUnlocked()) {
+      showScreen("screenModLock");
+      return;
+    }
+    myName = document.getElementById("playerNameInput").value.trim();
+    if (!myName) return alert("Lütfen oyuncu adını gir!");
+
+    const status = document.getElementById("entryStatus");
+    status.style.display = "block";
+    status.textContent = "Oda oluşturuluyor...";
+
+    try {
+      const code = "ba-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+      await initPeer(code);
+      isHost = true;
+      roomCode = code;
+      players = [{ id: myId, name: myName, isHost: true, score: 0, lastDelta: 0, lastRank: null }];
+
+      peer.on("connection", (conn) => {
+        conn.on("open", () => {
+          clientConns[conn.peer] = conn;
+        });
+        conn.on("data", (data) => handleHostReceive(conn.peer, data));
+        conn.on("close", () => {
+          delete clientConns[conn.peer];
+          players = players.filter((p) => p.id !== conn.peer);
+          renderLobbyPlayers();
+          broadcast({ type: "LOBBY_UPDATE", players });
+          if (document.getElementById("screenGame").classList.contains("active") && gameQuestions[currentQIndex]) {
+            const activeIds = new Set(players.map((p) => p.id));
+            const answeredCount = Object.keys(currentAnswers).filter((id) => activeIds.has(id)).length;
+            if (answeredCount >= players.length && players.length > 0) {
+              clearInterval(timerInterval);
+              finishCurrentRound();
+            }
+          }
+        });
+      });
+
+      setupLobbyUI();
+    } catch (e) {
+      status.textContent = "Bağlantı hatası: " + e.message;
+    }
+  };
+
+  document.getElementById("btnJoinRoom").onclick = async () => {
+    myName = document.getElementById("playerNameInput").value.trim();
+    const targetRoom = document.getElementById("roomCodeInput").value.trim();
+    if (!myName) return alert("Lütfen oyuncu adını gir!");
+    if (!targetRoom) return alert("Lütfen oda kodunu gir!");
+
+    const status = document.getElementById("entryStatus");
+    status.style.display = "block";
+    status.textContent = "Odaya bağlanılıyor...";
+
+    try {
+      await initPeer();
+      isHost = false;
+      roomCode = targetRoom;
+      hostConn = peer.connect(targetRoom, { reliable: true });
+
+      hostConn.on("open", () => {
+        hostConn.send({ type: "JOIN", name: myName });
+        setupLobbyUI();
+      });
+
+      hostConn.on("data", (data) => handleClientReceive(data));
+      hostConn.on("close", () => {
+        alert("Oda kurucusu ile bağlantı kesildi.");
+        location.reload();
+      });
+    } catch (e) {
+      status.textContent = "Odaya bağlanılamadı: " + e.message;
+    }
+  };
+
+  document.getElementById("btnStartGame").onclick = () => {
+    if (!isHost) return;
+    startNewMatch();
+  };
+
+  document.getElementById("btnBackToLobby").onclick = () => {
+    applyCategoryTheme(null);
+    if (isHost) {
+      players.forEach((p) => { p.score = 0; p.lastDelta = 0; p.lastRank = null; });
+      broadcast({ type: "RETURN_LOBBY", players });
+      setupLobbyUI();
+    } else {
+      setupLobbyUI();
+    }
+  };
+});
+
+function setupLobbyUI() {
+  applyCategoryTheme(null);
+  updateAntiRepeatUI();
+  document.getElementById("lobbyRoomCode").textContent = roomCode;
+  document.getElementById("inviteLinkInput").value = buildInviteLink(roomCode);
+  document.getElementById("modSettings").style.display = isHost ? "block" : "none";
+  document.getElementById("btnStartGame").style.display = isHost ? "inline-flex" : "none";
+  document.getElementById("guestWaitBanner").style.display = isHost ? "none" : "block";
+  renderLobbyPlayers();
+  showScreen("screenLobby");
+}
+
+// ============================================================================
+// 11. HOST VE CLIENT MESAJ YÖNETİMİ
+// ============================================================================
+function handleHostReceive(senderId, msg) {
+  if (msg.type === "JOIN") {
+    if (players.length >= 8) return;
+    if (!players.find((p) => p.id === senderId)) {
+      players.push({ id: senderId, name: msg.name, isHost: false, score: 0, lastDelta: 0, lastRank: null });
+    }
+    renderLobbyPlayers();
+    broadcast({ type: "LOBBY_UPDATE", players });
+  } else if (msg.type === "ANSWER") {
+    recordAnswer(senderId, msg.optionIndex, msg.elapsedSec);
+  }
+}
+
+function handleClientReceive(msg) {
+  if (msg.type === "LOBBY_UPDATE") {
+    players = msg.players;
+    renderLobbyPlayers();
+  } else if (msg.type === "START_MATCH") {
+    myMistakes = [];
+    currentQIndex = 0;
+    renderQuestionScreen(msg.question, msg.index, msg.total, msg.duration);
+  } else if (msg.type === "NEXT_QUESTION") {
+    renderQuestionScreen(msg.question, msg.index, msg.total, msg.duration);
+  } else if (msg.type === "ROUND_RESULT") {
+    showRoundResultScreen(msg.correctIndex, msg.correctText, msg.players, msg.isLast);
+  } else if (msg.type === "FINAL_RESULT") {
+    showFinalScreen(msg.players);
+  } else if (msg.type === "RETURN_LOBBY") {
+    players = msg.players;
+    setupLobbyUI();
+  }
+}
+
+// ============================================================================
+// 12. OYUN AKIŞI, ANTI-REPEAT SEÇİM VE TIKLAMA SIRALI PUANLAMA
+// ============================================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startNewMatch() {
+  const count = parseInt(document.getElementById("questionCountSelect").value, 10) || 15;
+  let categoryPool = getCombinedFullPool().filter((q) => selectedCategories.has(q.category));
+
+  if (categoryPool.length === 0) {
+    categoryPool = getCombinedFullPool();
+  }
+
+  const askedSet = loadAskedSet();
+  const unasked = categoryPool.filter((q) => !askedSet.has(getQuestionFingerprint(q)));
+  const alreadyAsked = categoryPool.filter((q) => askedSet.has(getQuestionFingerprint(q)));
+
+  let selectedQuestions = shuffle(unasked).slice(0, count);
+  if (selectedQuestions.length < count) {
+    const needed = count - selectedQuestions.length;
+    selectedQuestions = selectedQuestions.concat(shuffle(alreadyAsked).slice(0, needed));
+  }
+
+  gameQuestions = selectedQuestions;
+  markQuestionsAsAsked(gameQuestions);
+
+  players.forEach((p) => { p.score = 0; p.lastDelta = 0; p.lastRank = null; });
+  myMistakes = [];
+  currentQIndex = 0;
+
+  sendQuestionToAll(0, true);
+}
+
+function sendQuestionToAll(index, isFirst = false) {
+  const q = gameQuestions[index];
+  const cfg = CATEGORY_CONFIG[q.category] || { duration: 22 };
+  const duration = cfg.duration;
+
+  currentAnswers = {};
+  correctAnswerOrder = [];
+  players.forEach((p) => {
+    p.lastDelta = 0;
+    p.lastRank = null;
+  });
+
+  const payload = {
+    type: isFirst ? "START_MATCH" : "NEXT_QUESTION",
+    question: q,
+    index,
+    total: gameQuestions.length,
+    duration
+  };
+
+  broadcast(payload);
+  renderQuestionScreen(q, index, gameQuestions.length, duration);
+}
+
+function renderQuestionScreen(q, index, total, duration) {
+  clearInterval(timerInterval);
+  if (snippetAudio) {
+    snippetAudio.pause();
+    snippetAudio = null;
+  }
+
+  currentQIndex = index;
+  qDuration = duration;
+  qStartTime = Date.now();
+  hasAnsweredCurrent = false;
+  snippetPlayed = false;
+
+  applyCategoryTheme(q.category);
+
+  const cfg = CATEGORY_CONFIG[q.category] || { icon: "❓" };
+  const aiTag = q.isAiGenerated ? " • 🤖 AI" : "";
+  document.getElementById("gameCategoryBadge").textContent = `${cfg.icon} ${q.category}${aiTag}`;
+  document.getElementById("gameProgressBadge").textContent = `Soru ${index + 1} / ${total}`;
+  document.getElementById("gameTimerBadge").textContent = `⏱ ${duration} sn`;
+  document.getElementById("questionText").textContent = q.question;
+  document.getElementById("gameStatusBanner").textContent = "İlk doğru bilen 10 puan alır! Cevabını seç!";
+
+  const layout = document.getElementById("questionMediaLayout");
+  const imgFrame = document.getElementById("questionImageFrame");
+  const imgEl = document.getElementById("questionImage");
+  const imgTag = document.getElementById("questionImageTag");
+
+  if (q.imageUrl) {
+    layout.classList.add("has-image");
+    imgFrame.style.display = "flex";
+    imgEl.src = q.imageUrl;
+    imgTag.textContent = q.imageTag || "📷 Görsel Soru";
+  } else {
+    layout.classList.remove("has-image");
+    imgFrame.style.display = "none";
+    imgEl.src = "";
+  }
+
+  const audioBox = document.getElementById("audioBox");
+  const playBtn = document.getElementById("btnPlaySnippet");
+  const eqBars = document.getElementById("eqBars");
+  eqBars.classList.remove("playing");
+
+  if (q.previewUrl) {
+    audioBox.style.display = "flex";
+    playBtn.disabled = false;
+    playBtn.textContent = "▶ Parçayı Çal (1 Hak)";
+    playBtn.onclick = () => {
+      if (snippetPlayed) return;
+      snippetPlayed = true;
+      playBtn.disabled = true;
+      playBtn.textContent = "🔊 Çalınıyor...";
+      eqBars.classList.add("playing");
+
+      snippetAudio = new Audio(q.previewUrl);
+      snippetAudio.volume = 0.85;
+      snippetAudio.play().catch(() => {});
+
+      setTimeout(() => {
+        eqBars.classList.remove("playing");
+        if (snippetAudio) {
+          snippetAudio.pause();
+          playBtn.textContent = "✓ Dinlendi";
+        }
+      }, 3500);
+    };
+  } else {
+    audioBox.style.display = "none";
+  }
+
+  const grid = document.getElementById("optionsGrid");
+  grid.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+  q.options.forEach((optText, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${escapeHtml(optText)}</span>`;
+    btn.onclick = () => submitOption(idx, q);
+    grid.appendChild(btn);
+  });
+
+  showScreen("screenGame");
+  startQuestionTimer(q);
+}
+
+function startQuestionTimer(q) {
+  const bar = document.getElementById("timerBar");
+  const badge = document.getElementById("gameTimerBadge");
+  bar.className = "timer-bar";
+  bar.style.width = "100%";
+
+  timerInterval = setInterval(() => {
+    const elapsed = (Date.now() - qStartTime) / 1000;
+    const remaining = Math.max(0, qDuration - elapsed);
+    const pct = (remaining / qDuration) * 100;
+
+    bar.style.width = pct + "%";
+    badge.textContent = `⏱ ${Math.ceil(remaining)} sn`;
+
+    if (pct <= 25) bar.className = "timer-bar danger";
+    else if (pct <= 50) bar.className = "timer-bar warning";
+
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      if (!hasAnsweredCurrent) {
+        hasAnsweredCurrent = true;
+        myMistakes.push({
+          category: q.category,
+          question: q.question,
+          userAnswer: "Süre Doldu",
+          correctAnswer: q.options[q.answer]
+        });
+      }
+      if (isHost) {
+        finishCurrentRound();
+      }
+    }
+  }, 100);
+}
+
+function submitOption(optionIndex, q) {
+  if (hasAnsweredCurrent) return;
+  hasAnsweredCurrent = true;
+
+  const elapsedSec = (Date.now() - qStartTime) / 1000;
+  const buttons = document.querySelectorAll("#optionsGrid .option-btn");
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === optionIndex) b.classList.add("selected");
+  });
+
+  document.getElementById("gameStatusBanner").textContent = "Cevabın kaydedildi, diğer oyuncular bekleniyor...";
+
+  if (optionIndex !== q.answer) {
+    myMistakes.push({
+      category: q.category,
+      question: q.question,
+      userAnswer: q.options[optionIndex],
+      correctAnswer: q.options[q.answer]
+    });
+  }
+
+  if (isHost) {
+    recordAnswer(myId, optionIndex, elapsedSec);
+  } else if (hostConn && hostConn.open) {
+    hostConn.send({ type: "ANSWER", optionIndex, elapsedSec });
+  }
+}
+
+function recordAnswer(playerId, optionIndex, elapsedSec) {
+  if (currentAnswers[playerId]) return;
+  const q = gameQuestions[currentQIndex];
+  let points = 0;
+  let rankNumber = null;
+
+  if (optionIndex === q.answer) {
+    const rankIndex = correctAnswerOrder.length;
+    correctAnswerOrder.push(playerId);
+    points = getPointsForCorrectRank(rankIndex);
+    rankNumber = rankIndex + 1;
+  }
+
+  currentAnswers[playerId] = { optionIndex, points, rankNumber, elapsedSec };
+  const player = players.find((p) => p.id === playerId);
+  if (player) {
+    player.score += points;
+    player.lastDelta = points;
+    player.lastRank = rankNumber;
+  }
+
+  const activePlayerIds = new Set(players.map((p) => p.id));
+  const answeredActiveCount = Object.keys(currentAnswers).filter((id) => activePlayerIds.has(id)).length;
+
+  if (answeredActiveCount >= players.length && players.length > 0) {
+    clearInterval(timerInterval);
+    finishCurrentRound();
+  }
+}
+
+function finishCurrentRound() {
+  const q = gameQuestions[currentQIndex];
+  const isLast = currentQIndex + 1 >= gameQuestions.length;
+  const correctText = q.options[q.answer] || "";
+
+  broadcast({
+    type: "ROUND_RESULT",
+    correctIndex: q.answer,
+    correctText,
+    players,
+    isLast
+  });
+
+  showRoundResultScreen(q.answer, correctText, players, isLast);
+
+  if (isHost) {
+    setTimeout(() => {
+      if (isLast) {
+        broadcast({ type: "FINAL_RESULT", players });
+        showFinalScreen(players);
+      } else {
+        sendQuestionToAll(currentQIndex + 1, false);
+      }
+    }, 3400);
+  }
+}
+
+function showRoundResultScreen(correctIndex, correctText, updatedPlayers, isLast) {
+  clearInterval(timerInterval);
+  if (snippetAudio) snippetAudio.pause();
+
+  players = updatedPlayers;
+  const sorted = [...players].sort((a, b) => b.score - a.score);
+
+  const labelSuffix = correctText ? ` — ${correctText}` : "";
+  document.getElementById("roundCorrectAnswerText").textContent =
+    `✅ Doğru Cevap: ${["A", "B", "C", "D"][correctIndex]} Şıkkı${labelSuffix}`;
+
+  const board = document.getElementById("roundScoreboard");
+  board.innerHTML = "";
+  sorted.forEach((p, idx) => {
+    const row = document.createElement("div");
+    row.className = "score-row" + (idx === 0 ? " top-1" : "");
+    const delta = p.lastDelta || 0;
+    const rankTag = p.lastRank ? `${p.lastRank}. Doğru • ` : "";
+    const deltaBadge = delta > 0
+      ? `<span class="delta-pill">${rankTag}+${delta}</span>`
+      : `<span class="delta-pill zero">+0</span>`;
+    row.innerHTML = `
+      <span><strong>#${idx + 1}</strong> ${escapeHtml(p.name)}</span>
+      <span><strong>${p.score} Puan</strong>${deltaBadge}</span>
+    `;
+    board.appendChild(row);
+  });
+
+  document.getElementById("nextRoundBanner").textContent = isLast
+    ? "Final tablosu hazırlanıyor..."
+    : "Sonraki soruya geçiliyor...";
+
+  showScreen("screenRoundResult");
+}
+
+function showFinalScreen(updatedPlayers) {
+  applyCategoryTheme(null);
+  players = updatedPlayers;
+  const sorted = [...players].sort((a, b) => b.score - a.score);
+
+  const board = document.getElementById("finalScoreboard");
+  board.innerHTML = "";
+  sorted.forEach((p, idx) => {
+    const row = document.createElement("div");
+    row.className = "score-row" + (idx === 0 ? " top-1" : "");
+    const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+    row.innerHTML = `
+      <span><strong>${medal}</strong> ${escapeHtml(p.name)}</span>
+      <strong>${p.score} Puan</strong>
+    `;
+    board.appendChild(row);
+  });
+
+  const mistakesSection = document.getElementById("mistakesSection");
+  const tbody = document.getElementById("mistakesTableBody");
+  tbody.innerHTML = "";
+
+  if (myMistakes.length > 0) {
+    mistakesSection.style.display = "block";
+    myMistakes.forEach((m) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(m.category)}</td>
+        <td>${escapeHtml(m.question)}</td>
+        <td style="color:#fca5a5;">${escapeHtml(m.userAnswer)}</td>
+        <td style="color:#86efac;">${escapeHtml(m.correctAnswer)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } else {
+    mistakesSection.style.display = "none";
+  }
+
+  showScreen("screenFinal");
+}
+</script>
+</body>
+</html>
