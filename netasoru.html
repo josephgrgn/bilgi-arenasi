@@ -228,6 +228,46 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
+  .mod-lock-box {
+    max-width: 440px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 20px;
+    padding: 24px;
+  }
+
+  .mod-lock-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fde68a;
+    margin-bottom: 8px;
+  }
+
+  .mod-lock-desc {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    line-height: 1.45;
+  }
+
+  .mod-error {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+    font-size: 0.85rem;
+    text-align: center;
+    display: none;
+  }
+
   .form-group { margin-bottom: 16px; }
   label {
     display: block;
@@ -763,9 +803,7 @@
     <div class="brand-pill" style="margin-bottom:8px;">🎬 Özel Davet Karşılaması</div>
     <div class="welcome-quote">“Hoş geldiniz...”</div>
     <p class="welcome-sub">Oda davetiyle giriş yaptın! Arenaya geçmeden önce klasik karşılamayı izle.</p>
-    <div class="welcome-video-wrap" id="welcomeVideoContainer">
-      <!-- JavaScript tarafından iframe veya direkt mp4 video buraya yerleştirilir -->
-    </div>
+    <div class="welcome-video-wrap" id="welcomeVideoContainer"></div>
     <div class="welcome-actions">
       <button class="btn btn-secondary" id="btnUnmuteWelcome" type="button">🔊 Sesi Aç</button>
       <button class="btn btn-primary" id="btnEnterArenaFromWelcome" type="button">🚀 Odaya Geç</button>
@@ -781,8 +819,26 @@
       <p class="subtitle">Tıklama Sıralı Puanlama • Yapay Zekâ Soru Üretici • Anti-Repeat Hafıza</p>
     </div>
 
+    <!-- MODERATÖR ŞİFRE KİLİT EKRANI -->
+    <div id="screenModLock" class="screen">
+      <div class="mod-lock-box">
+        <div class="mod-lock-title">🔐 Moderatör Girişi</div>
+        <p class="mod-lock-desc">
+          Ana yönetim ekranına ve oda kurulumuna yalnızca moderatör ulaşabilir. Devam etmek için şifreyi gir.
+        </p>
+        <form id="modAuthForm">
+          <div class="form-group">
+            <label for="modPasswordInput">Moderatör Şifresi</label>
+            <input type="password" id="modPasswordInput" placeholder="Şifreyi gir..." autocomplete="current-password" required />
+          </div>
+          <button class="btn btn-primary" type="submit">🔓 Ana Ekranı Aç</button>
+          <div class="mod-error" id="modAuthError">Hatalı moderatör şifresi! Lütfen tekrar dene.</div>
+        </form>
+      </div>
+    </div>
+
     <!-- GİRİŞ EKRANI -->
-    <div id="screenEntry" class="screen active">
+    <div id="screenEntry" class="screen">
       <div class="form-group">
         <label for="playerNameInput">Oyuncu Adın</label>
         <input type="text" id="playerNameInput" placeholder="Oyuncu adını gir..." maxlength="20" />
@@ -980,13 +1036,28 @@
 
 <script>
 // ============================================================================
-// 0. AYKUT ELMAS "HOŞGELDİNİZ" DAVET KARŞILAMA SAHNESİ YAPILANDIRMASI
+// 0. MODERATÖR ŞİFRE KİLİDİ & AYKUT ELMAS "HOŞGELDİNİZ" SAHNESİ
 // ============================================================================
-// İstersen buraya kendi doğrudan .mp4 video linkini de yapıştırabilirsin (örn: "https://.../aykut-hosgeldiniz.mp4").
-// Varsayılan olarak YouTube Aykut Elmas "Hoşgeldiniz" klibi gömülü oynatıcı ile başlar.
+const MODERATOR_ACCESS_CODE = "NETA2026";
+const MOD_SESSION_KEY = "bilgi_arenasi_mod_unlocked_v1";
+
+function isModeratorUnlocked() {
+  try {
+    return sessionStorage.getItem(MOD_SESSION_KEY) === "1";
+  } catch (e) {
+    return false;
+  }
+}
+
+function setModeratorUnlocked() {
+  try {
+    sessionStorage.setItem(MOD_SESSION_KEY, "1");
+  } catch (e) {}
+}
+
 const WELCOME_VIDEO_CONFIG = {
-  type: "youtube", // "youtube" veya "mp4"
-  youtubeId: "5qap5aO4i9A", // Kendi YouTube video ID'ni buraya yazabilirsin (örn: Aykut Elmas Hoşgeldiniz klip ID'si)
+  type: "youtube",
+  youtubeId: "5qap5aO4i9A",
   youtubeSearchQuery: "Aykut Elmas Hoşgeldiniz",
   mp4Url: ""
 };
@@ -1015,7 +1086,6 @@ function openAykutWelcomeScene() {
       unmuteBtn.disabled = true;
     };
   } else {
-    // YouTube embed oynatıcı (Aykut Elmas Hoşgeldiniz sahnesi)
     const embedSrc = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(WELCOME_VIDEO_CONFIG.youtubeSearchQuery)}&autoplay=1&mute=1&rel=0&playsinline=1&enablejsapi=1`;
     container.innerHTML = `
       <iframe
@@ -1175,8 +1245,8 @@ const MATERIAL_SVGS = {
           <polygon points="20,165 34,165 24,199 10,199"/><polygon points="55,165 69,165 59,199 45,199"/>
           <polygon points="90,165 104,165 94,199 80,199"/><polygon points="125,165 139,165 129,199 115,199"/>
           <polygon points="160,165 174,165 164,199 150,199"/><polygon points="195,165 209,165 199,199 185,199"/>
-          <polygon points="230,165 244,165 234,199 220,199"/><polygon points="265,165 279,165 269,199 255,199"/>
-          <polygon points="300,165 314,165 304,199 290,199"/><polygon points="335,165 349,165 339,199 325,199"/>
+          <polygon points="230,165 244,165 234,199 220,199"/><polygon points="265,165 279,165 269,199 245,199"/>
+          <polygon points="300,165 314,165 304,199 290,199"/><polygon points="335,165 349,165 339,199 315,199"/>
         </g>
       </g>
     </svg>
@@ -2329,7 +2399,7 @@ async function initPeer(customId = null) {
 }
 
 // ============================================================================
-// 10. ODA KURMA, KATILMA VE AI / ANTI-REPEAT ETKİLEŞİMLERİ
+// 10. MODERATÖR ŞİFRE DOĞRULAMA, ODA KURMA VE KATILMA
 // ============================================================================
 window.addEventListener("DOMContentLoaded", () => {
   loadRealArtistQuestions();
@@ -2340,6 +2410,37 @@ window.addEventListener("DOMContentLoaded", () => {
   const savedKey = localStorage.getItem(STORAGE_KEYS.aiApiKey);
   if (savedProvider) document.getElementById("aiProviderSelect").value = savedProvider;
   if (savedKey) document.getElementById("aiApiKeyInput").value = savedKey;
+
+  const urlRoom = getRoomParamFromUrl();
+  if (urlRoom) {
+    document.getElementById("joinRoomNotice").style.display = "block";
+    document.getElementById("detectedRoomId").textContent = urlRoom;
+    document.getElementById("roomCodeInput").value = urlRoom;
+    document.getElementById("entryActions").style.display = "none";
+    document.getElementById("manualJoinBox").style.display = "block";
+    showScreen("screenEntry");
+    openAykutWelcomeScene();
+  } else if (isModeratorUnlocked()) {
+    showScreen("screenEntry");
+  } else {
+    showScreen("screenModLock");
+    setTimeout(() => document.getElementById("modPasswordInput").focus(), 100);
+  }
+
+  document.getElementById("modAuthForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const entered = document.getElementById("modPasswordInput").value;
+    const errBox = document.getElementById("modAuthError");
+    if (entered === MODERATOR_ACCESS_CODE) {
+      errBox.style.display = "none";
+      setModeratorUnlocked();
+      showScreen("screenEntry");
+      document.getElementById("playerNameInput").focus();
+    } else {
+      errBox.style.display = "block";
+      document.getElementById("modPasswordInput").select();
+    }
+  });
 
   document.getElementById("btnResetAntiRepeat").onclick = () => {
     localStorage.removeItem(STORAGE_KEYS.askedQuestions);
@@ -2385,520 +2486,4 @@ window.addEventListener("DOMContentLoaded", () => {
       }
     } catch (err) {
       statusEl.style.color = "#fda4af";
-      statusEl.textContent = `Hata: ${err.message}`;
-    } finally {
-      btn.disabled = false;
-    }
-  };
-
-  // Davet bağlantısıyla gelindiyse Aykut Elmas "Hoşgeldiniz" sahnesini aç
-  const urlRoom = getRoomParamFromUrl();
-  if (urlRoom) {
-    document.getElementById("joinRoomNotice").style.display = "block";
-    document.getElementById("detectedRoomId").textContent = urlRoom;
-    document.getElementById("roomCodeInput").value = urlRoom;
-    document.getElementById("entryActions").style.display = "none";
-    document.getElementById("manualJoinBox").style.display = "block";
-    openAykutWelcomeScene();
-  }
-
-  document.getElementById("btnShowJoin").onclick = () => {
-    document.getElementById("manualJoinBox").style.display = "block";
-  };
-
-  document.getElementById("btnCopyInvite").onclick = () => {
-    const inp = document.getElementById("inviteLinkInput");
-    inp.select();
-    navigator.clipboard.writeText(inp.value);
-    const btn = document.getElementById("btnCopyInvite");
-    btn.textContent = "Kopyalandı ✓";
-    setTimeout(() => (btn.textContent = "Kopyala"), 2000);
-  };
-
-  document.getElementById("btnCreateRoom").onclick = async () => {
-    myName = document.getElementById("playerNameInput").value.trim();
-    if (!myName) return alert("Lütfen oyuncu adını gir!");
-
-    const status = document.getElementById("entryStatus");
-    status.style.display = "block";
-    status.textContent = "Oda oluşturuluyor...";
-
-    try {
-      const code = "ba-" + Math.random().toString(36).substring(2, 7).toUpperCase();
-      await initPeer(code);
-      isHost = true;
-      roomCode = code;
-      players = [{ id: myId, name: myName, isHost: true, score: 0, lastDelta: 0, lastRank: null }];
-
-      peer.on("connection", (conn) => {
-        conn.on("open", () => {
-          clientConns[conn.peer] = conn;
-        });
-        conn.on("data", (data) => handleHostReceive(conn.peer, data));
-        conn.on("close", () => {
-          delete clientConns[conn.peer];
-          players = players.filter((p) => p.id !== conn.peer);
-          renderLobbyPlayers();
-          broadcast({ type: "LOBBY_UPDATE", players });
-          if (document.getElementById("screenGame").classList.contains("active") && gameQuestions[currentQIndex]) {
-            const activeIds = new Set(players.map((p) => p.id));
-            const answeredCount = Object.keys(currentAnswers).filter((id) => activeIds.has(id)).length;
-            if (answeredCount >= players.length && players.length > 0) {
-              clearInterval(timerInterval);
-              finishCurrentRound();
-            }
-          }
-        });
-      });
-
-      setupLobbyUI();
-    } catch (e) {
-      status.textContent = "Bağlantı hatası: " + e.message;
-    }
-  };
-
-  document.getElementById("btnJoinRoom").onclick = async () => {
-    myName = document.getElementById("playerNameInput").value.trim();
-    const targetRoom = document.getElementById("roomCodeInput").value.trim();
-    if (!myName) return alert("Lütfen oyuncu adını gir!");
-    if (!targetRoom) return alert("Lütfen oda kodunu gir!");
-
-    const status = document.getElementById("entryStatus");
-    status.style.display = "block";
-    status.textContent = "Odaya bağlanılıyor...";
-
-    try {
-      await initPeer();
-      isHost = false;
-      roomCode = targetRoom;
-      hostConn = peer.connect(targetRoom, { reliable: true });
-
-      hostConn.on("open", () => {
-        hostConn.send({ type: "JOIN", name: myName });
-        setupLobbyUI();
-      });
-
-      hostConn.on("data", (data) => handleClientReceive(data));
-      hostConn.on("close", () => {
-        alert("Oda kurucusu ile bağlantı kesildi.");
-        location.reload();
-      });
-    } catch (e) {
-      status.textContent = "Odaya bağlanılamadı: " + e.message;
-    }
-  };
-
-  document.getElementById("btnStartGame").onclick = () => {
-    if (!isHost) return;
-    startNewMatch();
-  };
-
-  document.getElementById("btnBackToLobby").onclick = () => {
-    applyCategoryTheme(null);
-    if (isHost) {
-      players.forEach((p) => { p.score = 0; p.lastDelta = 0; p.lastRank = null; });
-      broadcast({ type: "RETURN_LOBBY", players });
-      setupLobbyUI();
-    } else {
-      setupLobbyUI();
-    }
-  };
-});
-
-function setupLobbyUI() {
-  applyCategoryTheme(null);
-  updateAntiRepeatUI();
-  document.getElementById("lobbyRoomCode").textContent = roomCode;
-  document.getElementById("inviteLinkInput").value = buildInviteLink(roomCode);
-  document.getElementById("modSettings").style.display = isHost ? "block" : "none";
-  document.getElementById("btnStartGame").style.display = isHost ? "inline-flex" : "none";
-  document.getElementById("guestWaitBanner").style.display = isHost ? "none" : "block";
-  renderLobbyPlayers();
-  showScreen("screenLobby");
-}
-
-// ============================================================================
-// 11. HOST VE CLIENT MESAJ YÖNETİMİ
-// ============================================================================
-function handleHostReceive(senderId, msg) {
-  if (msg.type === "JOIN") {
-    if (players.length >= 8) return;
-    if (!players.find((p) => p.id === senderId)) {
-      players.push({ id: senderId, name: msg.name, isHost: false, score: 0, lastDelta: 0, lastRank: null });
-    }
-    renderLobbyPlayers();
-    broadcast({ type: "LOBBY_UPDATE", players });
-  } else if (msg.type === "ANSWER") {
-    recordAnswer(senderId, msg.optionIndex, msg.elapsedSec);
-  }
-}
-
-function handleClientReceive(msg) {
-  if (msg.type === "LOBBY_UPDATE") {
-    players = msg.players;
-    renderLobbyPlayers();
-  } else if (msg.type === "START_MATCH") {
-    myMistakes = [];
-    currentQIndex = 0;
-    renderQuestionScreen(msg.question, msg.index, msg.total, msg.duration);
-  } else if (msg.type === "NEXT_QUESTION") {
-    renderQuestionScreen(msg.question, msg.index, msg.total, msg.duration);
-  } else if (msg.type === "ROUND_RESULT") {
-    showRoundResultScreen(msg.correctIndex, msg.correctText, msg.players, msg.isLast);
-  } else if (msg.type === "FINAL_RESULT") {
-    showFinalScreen(msg.players);
-  } else if (msg.type === "RETURN_LOBBY") {
-    players = msg.players;
-    setupLobbyUI();
-  }
-}
-
-// ============================================================================
-// 12. OYUN AKIŞI, ANTI-REPEAT SEÇİM VE TIKLAMA SIRALI PUANLAMA
-// ============================================================================
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function startNewMatch() {
-  const count = parseInt(document.getElementById("questionCountSelect").value, 10) || 15;
-  let categoryPool = getCombinedFullPool().filter((q) => selectedCategories.has(q.category));
-
-  if (categoryPool.length === 0) {
-    categoryPool = getCombinedFullPool();
-  }
-
-  const askedSet = loadAskedSet();
-  const unasked = categoryPool.filter((q) => !askedSet.has(getQuestionFingerprint(q)));
-  const alreadyAsked = categoryPool.filter((q) => askedSet.has(getQuestionFingerprint(q)));
-
-  let selectedQuestions = shuffle(unasked).slice(0, count);
-  if (selectedQuestions.length < count) {
-    const needed = count - selectedQuestions.length;
-    selectedQuestions = selectedQuestions.concat(shuffle(alreadyAsked).slice(0, needed));
-  }
-
-  gameQuestions = selectedQuestions;
-  markQuestionsAsAsked(gameQuestions);
-
-  players.forEach((p) => { p.score = 0; p.lastDelta = 0; p.lastRank = null; });
-  myMistakes = [];
-  currentQIndex = 0;
-
-  sendQuestionToAll(0, true);
-}
-
-function sendQuestionToAll(index, isFirst = false) {
-  const q = gameQuestions[index];
-  const cfg = CATEGORY_CONFIG[q.category] || { duration: 22 };
-  const duration = cfg.duration;
-
-  currentAnswers = {};
-  correctAnswerOrder = [];
-  players.forEach((p) => {
-    p.lastDelta = 0;
-    p.lastRank = null;
-  });
-
-  const payload = {
-    type: isFirst ? "START_MATCH" : "NEXT_QUESTION",
-    question: q,
-    index,
-    total: gameQuestions.length,
-    duration
-  };
-
-  broadcast(payload);
-  renderQuestionScreen(q, index, gameQuestions.length, duration);
-}
-
-function renderQuestionScreen(q, index, total, duration) {
-  clearInterval(timerInterval);
-  if (snippetAudio) {
-    snippetAudio.pause();
-    snippetAudio = null;
-  }
-
-  currentQIndex = index;
-  qDuration = duration;
-  qStartTime = Date.now();
-  hasAnsweredCurrent = false;
-  snippetPlayed = false;
-
-  applyCategoryTheme(q.category);
-
-  const cfg = CATEGORY_CONFIG[q.category] || { icon: "❓" };
-  const aiTag = q.isAiGenerated ? " • 🤖 AI" : "";
-  document.getElementById("gameCategoryBadge").textContent = `${cfg.icon} ${q.category}${aiTag}`;
-  document.getElementById("gameProgressBadge").textContent = `Soru ${index + 1} / ${total}`;
-  document.getElementById("gameTimerBadge").textContent = `⏱ ${duration} sn`;
-  document.getElementById("questionText").textContent = q.question;
-  document.getElementById("gameStatusBanner").textContent = "İlk doğru bilen 10 puan alır! Cevabını seç!";
-
-  const layout = document.getElementById("questionMediaLayout");
-  const imgFrame = document.getElementById("questionImageFrame");
-  const imgEl = document.getElementById("questionImage");
-  const imgTag = document.getElementById("questionImageTag");
-
-  if (q.imageUrl) {
-    layout.classList.add("has-image");
-    imgFrame.style.display = "flex";
-    imgEl.src = q.imageUrl;
-    imgTag.textContent = q.imageTag || "📷 Görsel Soru";
-  } else {
-    layout.classList.remove("has-image");
-    imgFrame.style.display = "none";
-    imgEl.src = "";
-  }
-
-  const audioBox = document.getElementById("audioBox");
-  const playBtn = document.getElementById("btnPlaySnippet");
-  const eqBars = document.getElementById("eqBars");
-  eqBars.classList.remove("playing");
-
-  if (q.previewUrl) {
-    audioBox.style.display = "flex";
-    playBtn.disabled = false;
-    playBtn.textContent = "▶ Parçayı Çal (1 Hak)";
-    playBtn.onclick = () => {
-      if (snippetPlayed) return;
-      snippetPlayed = true;
-      playBtn.disabled = true;
-      playBtn.textContent = "🔊 Çalınıyor...";
-      eqBars.classList.add("playing");
-
-      snippetAudio = new Audio(q.previewUrl);
-      snippetAudio.volume = 0.85;
-      snippetAudio.play().catch(() => {});
-
-      setTimeout(() => {
-        eqBars.classList.remove("playing");
-        if (snippetAudio) {
-          snippetAudio.pause();
-          playBtn.textContent = "✓ Dinlendi";
-        }
-      }, 3500);
-    };
-  } else {
-    audioBox.style.display = "none";
-  }
-
-  const grid = document.getElementById("optionsGrid");
-  grid.innerHTML = "";
-  const letters = ["A", "B", "C", "D"];
-  q.options.forEach((optText, idx) => {
-    const btn = document.createElement("button");
-    btn.className = "option-btn";
-    btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${escapeHtml(optText)}</span>`;
-    btn.onclick = () => submitOption(idx, q);
-    grid.appendChild(btn);
-  });
-
-  showScreen("screenGame");
-  startQuestionTimer(q);
-}
-
-function startQuestionTimer(q) {
-  const bar = document.getElementById("timerBar");
-  const badge = document.getElementById("gameTimerBadge");
-  bar.className = "timer-bar";
-  bar.style.width = "100%";
-
-  timerInterval = setInterval(() => {
-    const elapsed = (Date.now() - qStartTime) / 1000;
-    const remaining = Math.max(0, qDuration - elapsed);
-    const pct = (remaining / qDuration) * 100;
-
-    bar.style.width = pct + "%";
-    badge.textContent = `⏱ ${Math.ceil(remaining)} sn`;
-
-    if (pct <= 25) bar.className = "timer-bar danger";
-    else if (pct <= 50) bar.className = "timer-bar warning";
-
-    if (remaining <= 0) {
-      clearInterval(timerInterval);
-      if (!hasAnsweredCurrent) {
-        hasAnsweredCurrent = true;
-        myMistakes.push({
-          category: q.category,
-          question: q.question,
-          userAnswer: "Süre Doldu",
-          correctAnswer: q.options[q.answer]
-        });
-      }
-      if (isHost) {
-        finishCurrentRound();
-      }
-    }
-  }, 100);
-}
-
-function submitOption(optionIndex, q) {
-  if (hasAnsweredCurrent) return;
-  hasAnsweredCurrent = true;
-
-  const elapsedSec = (Date.now() - qStartTime) / 1000;
-  const buttons = document.querySelectorAll("#optionsGrid .option-btn");
-  buttons.forEach((b, i) => {
-    b.disabled = true;
-    if (i === optionIndex) b.classList.add("selected");
-  });
-
-  document.getElementById("gameStatusBanner").textContent = "Cevabın kaydedildi, diğer oyuncular bekleniyor...";
-
-  if (optionIndex !== q.answer) {
-    myMistakes.push({
-      category: q.category,
-      question: q.question,
-      userAnswer: q.options[optionIndex],
-      correctAnswer: q.options[q.answer]
-    });
-  }
-
-  if (isHost) {
-    recordAnswer(myId, optionIndex, elapsedSec);
-  } else if (hostConn && hostConn.open) {
-    hostConn.send({ type: "ANSWER", optionIndex, elapsedSec });
-  }
-}
-
-function recordAnswer(playerId, optionIndex, elapsedSec) {
-  if (currentAnswers[playerId]) return;
-  const q = gameQuestions[currentQIndex];
-  let points = 0;
-  let rankNumber = null;
-
-  if (optionIndex === q.answer) {
-    const rankIndex = correctAnswerOrder.length;
-    correctAnswerOrder.push(playerId);
-    points = getPointsForCorrectRank(rankIndex);
-    rankNumber = rankIndex + 1;
-  }
-
-  currentAnswers[playerId] = { optionIndex, points, rankNumber, elapsedSec };
-  const player = players.find((p) => p.id === playerId);
-  if (player) {
-    player.score += points;
-    player.lastDelta = points;
-    player.lastRank = rankNumber;
-  }
-
-  const activePlayerIds = new Set(players.map((p) => p.id));
-  const answeredActiveCount = Object.keys(currentAnswers).filter((id) => activePlayerIds.has(id)).length;
-
-  if (answeredActiveCount >= players.length && players.length > 0) {
-    clearInterval(timerInterval);
-    finishCurrentRound();
-  }
-}
-
-function finishCurrentRound() {
-  const q = gameQuestions[currentQIndex];
-  const isLast = currentQIndex + 1 >= gameQuestions.length;
-  const correctText = q.options[q.answer] || "";
-
-  broadcast({
-    type: "ROUND_RESULT",
-    correctIndex: q.answer,
-    correctText,
-    players,
-    isLast
-  });
-
-  showRoundResultScreen(q.answer, correctText, players, isLast);
-
-  if (isHost) {
-    setTimeout(() => {
-      if (isLast) {
-        broadcast({ type: "FINAL_RESULT", players });
-        showFinalScreen(players);
-      } else {
-        sendQuestionToAll(currentQIndex + 1, false);
-      }
-    }, 3400);
-  }
-}
-
-function showRoundResultScreen(correctIndex, correctText, updatedPlayers, isLast) {
-  clearInterval(timerInterval);
-  if (snippetAudio) snippetAudio.pause();
-
-  players = updatedPlayers;
-  const sorted = [...players].sort((a, b) => b.score - a.score);
-
-  const labelSuffix = correctText ? ` — ${correctText}` : "";
-  document.getElementById("roundCorrectAnswerText").textContent =
-    `✅ Doğru Cevap: ${["A", "B", "C", "D"][correctIndex]} Şıkkı${labelSuffix}`;
-
-  const board = document.getElementById("roundScoreboard");
-  board.innerHTML = "";
-  sorted.forEach((p, idx) => {
-    const row = document.createElement("div");
-    row.className = "score-row" + (idx === 0 ? " top-1" : "");
-    const delta = p.lastDelta || 0;
-    const rankTag = p.lastRank ? `${p.lastRank}. Doğru • ` : "";
-    const deltaBadge = delta > 0
-      ? `<span class="delta-pill">${rankTag}+${delta}</span>`
-      : `<span class="delta-pill zero">+0</span>`;
-    row.innerHTML = `
-      <span><strong>#${idx + 1}</strong> ${escapeHtml(p.name)}</span>
-      <span><strong>${p.score} Puan</strong>${deltaBadge}</span>
-    `;
-    board.appendChild(row);
-  });
-
-  document.getElementById("nextRoundBanner").textContent = isLast
-    ? "Final tablosu hazırlanıyor..."
-    : "Sonraki soruya geçiliyor...";
-
-  showScreen("screenRoundResult");
-}
-
-function showFinalScreen(updatedPlayers) {
-  applyCategoryTheme(null);
-  players = updatedPlayers;
-  const sorted = [...players].sort((a, b) => b.score - a.score);
-
-  const board = document.getElementById("finalScoreboard");
-  board.innerHTML = "";
-  sorted.forEach((p, idx) => {
-    const row = document.createElement("div");
-    row.className = "score-row" + (idx === 0 ? " top-1" : "");
-    const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
-    row.innerHTML = `
-      <span><strong>${medal}</strong> ${escapeHtml(p.name)}</span>
-      <strong>${p.score} Puan</strong>
-    `;
-    board.appendChild(row);
-  });
-
-  const mistakesSection = document.getElementById("mistakesSection");
-  const tbody = document.getElementById("mistakesTableBody");
-  tbody.innerHTML = "";
-
-  if (myMistakes.length > 0) {
-    mistakesSection.style.display = "block";
-    myMistakes.forEach((m) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${escapeHtml(m.category)}</td>
-        <td>${escapeHtml(m.question)}</td>
-        <td style="color:#fca5a5;">${escapeHtml(m.userAnswer)}</td>
-        <td style="color:#86efac;">${escapeHtml(m.correctAnswer)}</td>
-      `;
-      tbody.appendChild(tr);
-    });
-  } else {
-    mistakesSection.style.display = "none";
-  }
-
-  showScreen("screenFinal");
-}
-</script>
-</body>
-</html>
+      statusEl.textContent = `Hata: ${err.message
