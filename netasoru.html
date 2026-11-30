@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Bilgi Arenası — Çok Oyunculu Bilgi Yarışması</title>
+<title>Bilgi Arenası — Çok Oyunculu Görsel Mimari, Şantiye & Müzik Yarışması</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
   window.ensurePeerJs = function() {
@@ -19,9 +22,9 @@
 </script>
 <style>
   :root {
-    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-    --card-bg: rgba(15, 23, 42, 0.78);
-    --card-border: rgba(255, 255, 255, 0.14);
+    --bg-gradient: linear-gradient(135deg, #070b19 0%, #17153b 50%, #090d16 100%);
+    --card-bg: rgba(13, 19, 36, 0.84);
+    --card-border: rgba(255, 255, 255, 0.12);
     --accent: #38bdf8;
     --accent-2: #818cf8;
     --success: #22c55e;
@@ -35,7 +38,7 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   }
 
   body {
@@ -47,8 +50,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 16px;
-    transition: background 0.8s ease;
+    padding: 20px 16px;
+    transition: background 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     position: relative;
     overflow-x: hidden;
   }
@@ -57,36 +60,73 @@
     content: "";
     position: fixed;
     inset: 0;
-    background: var(--dynamic-bg, radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 60%));
+    background: var(--dynamic-bg, radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.2), transparent 60%));
     opacity: 1;
     transition: opacity 0.75s ease, background 0.75s ease;
     pointer-events: none;
     z-index: 0;
   }
 
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(circle at center, black 40%, transparent 95%);
+    -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 95%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
   .container {
     width: 100%;
-    max-width: 820px;
+    max-width: 900px;
     position: relative;
     z-index: 1;
   }
 
   .card {
     background: var(--card-bg);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
     border: 1px solid var(--card-border);
-    border-radius: 22px;
-    padding: 28px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    border-radius: 26px;
+    padding: 32px;
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
     transition: border-color 0.5s ease, box-shadow 0.5s ease;
   }
 
-  h1 {
-    font-size: 2rem;
-    font-weight: 800;
+  .brand-header {
     text-align: center;
-    background: linear-gradient(90deg, #38bdf8, #a855f7, #f472b6);
+    margin-bottom: 24px;
+  }
+
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(120deg, #ffffff 0%, #38bdf8 45%, #a855f7 80%, #f472b6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     margin-bottom: 6px;
@@ -96,90 +136,95 @@
     text-align: center;
     color: var(--text-muted);
     font-size: 0.95rem;
-    margin-bottom: 24px;
+    font-weight: 500;
   }
 
   .screen { display: none; }
-  .screen.active { display: block; animation: fadeIn 0.35s ease; }
+  .screen.active { display: block; animation: screenReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes screenReveal {
+    from { opacity: 0; transform: translateY(12px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   .form-group { margin-bottom: 16px; }
   label {
     display: block;
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    margin-bottom: 6px;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    margin-bottom: 7px;
     font-weight: 600;
   }
 
   input[type="text"], select {
     width: 100%;
-    padding: 13px 16px;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.16);
-    background: rgba(15, 23, 42, 0.85);
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(9, 13, 26, 0.85);
     color: #fff;
-    font-size: 1rem;
+    font-size: 0.98rem;
     outline: none;
-    transition: border-color 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
 
   input[type="text"]:focus, select:focus {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
   }
 
   .btn {
     width: 100%;
-    padding: 14px 20px;
+    padding: 14px 22px;
     border: none;
-    border-radius: 12px;
-    font-size: 1rem;
+    border-radius: 14px;
+    font-size: 0.98rem;
     font-weight: 700;
     cursor: pointer;
-    transition: transform 0.15s, opacity 0.2s, box-shadow 0.2s;
+    transition: transform 0.16s ease, opacity 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
   }
 
-  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); }
   .btn:active:not(:disabled) { transform: translateY(0); }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
   .btn-primary {
-    background: linear-gradient(135deg, #0284c7, #6366f1);
+    background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
     color: #fff;
-    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    box-shadow: 0 10px 26px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
   }
 
   .btn-success {
-    background: linear-gradient(135deg, #16a34a, #059669);
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: #fff;
-    box-shadow: 0 8px 24px rgba(22, 163, 74, 0.35);
+    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
   }
 
   .btn-secondary {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f1f5f9;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.13);
   }
 
   .grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 14px;
   }
 
   .invite-box {
-    background: rgba(2, 132, 199, 0.14);
-    border: 1px dashed rgba(56, 189, 248, 0.5);
-    border-radius: 14px;
-    padding: 14px;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(99, 102, 241, 0.12));
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 16px;
+    padding: 16px;
     margin: 16px 0;
     display: flex;
     flex-direction: column;
@@ -193,45 +238,70 @@
 
   .invite-row input {
     font-size: 0.85rem;
-    padding: 10px 12px;
+    padding: 11px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   .invite-row button {
     width: auto;
-    padding: 10px 16px;
+    padding: 11px 18px;
     white-space: nowrap;
   }
 
   .player-list {
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 14px 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    margin: 12px 0 22px;
   }
 
   .player-item {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 11px 15px;
-    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 12px 14px;
+    border-radius: 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+  }
+
+  .player-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .avatar-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   .badge {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     padding: 4px 10px;
     border-radius: 999px;
     font-weight: 700;
-    background: rgba(56, 189, 248, 0.2);
+    background: rgba(56, 189, 248, 0.16);
     color: #7dd3fc;
+    white-space: nowrap;
   }
 
   .badge-mod {
-    background: rgba(245, 158, 11, 0.22);
+    background: rgba(245, 158, 11, 0.2);
     color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.35);
   }
 
   .top-bar {
@@ -240,25 +310,31 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .cat-pill {
-    padding: 6px 14px;
+    padding: 7px 14px;
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 700;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
 
+  .timer-pill {
+    font-variant-numeric: tabular-nums;
+    background: rgba(15, 23, 42, 0.7);
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+
   .timer-wrap {
     width: 100%;
-    height: 10px;
-    background: rgba(255, 255, 255, 0.12);
+    height: 9px;
+    background: rgba(255, 255, 255, 0.1);
     border-radius: 999px;
     overflow: hidden;
     margin-bottom: 18px;
@@ -268,37 +344,117 @@
     height: 100%;
     width: 100%;
     background: linear-gradient(90deg, #22c55e, #38bdf8);
-    transition: width 0.25s linear, background 0.3s ease;
+    transition: width 0.12s linear, background 0.3s ease;
+    border-radius: 999px;
   }
 
   .timer-bar.warning { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-  .timer-bar.danger { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .timer-bar.danger { background: linear-gradient(90deg, #ef4444, #f43f5e); }
 
   .question-box {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    padding: 20px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 22px;
     margin-bottom: 18px;
+  }
+
+  .question-media-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+
+  .question-media-layout.has-image {
+    grid-template-columns: 280px 1fr;
+  }
+
+  .image-frame {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: rgba(9, 13, 26, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .image-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+
+  .image-frame:hover img {
+    transform: scale(1.04);
+  }
+
+  .image-tag {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: rgba(9, 13, 26, 0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e2e8f0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
   }
 
   .question-text {
     font-size: 1.2rem;
     font-weight: 700;
-    line-height: 1.5;
+    line-height: 1.52;
+    color: #f8fafc;
   }
 
   .audio-box {
     margin-top: 14px;
-    padding: 14px;
+    padding: 14px 16px;
     border-radius: 14px;
-    background: rgba(236, 72, 153, 0.14);
-    border: 1px solid rgba(244, 114, 182, 0.35);
+    background: linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(168, 85, 247, 0.16));
+    border: 1px solid rgba(244, 114, 182, 0.4);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
+  }
+
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 16px;
+    margin-right: 6px;
+  }
+
+  .eq-bars span {
+    width: 3px;
+    height: 6px;
+    background: #f472b6;
+    border-radius: 2px;
+  }
+
+  .eq-bars.playing span {
+    animation: eqBounce 0.55s infinite ease-in-out alternate;
+  }
+  .eq-bars.playing span:nth-child(2) { animation-delay: 0.15s; }
+  .eq-bars.playing span:nth-child(3) { animation-delay: 0.3s; }
+  .eq-bars.playing span:nth-child(4) { animation-delay: 0.1s; }
+
+  @keyframes eqBounce {
+    from { height: 4px; }
+    to { height: 16px; }
   }
 
   .options-grid {
@@ -307,52 +463,47 @@
     gap: 12px;
   }
 
-  @media (max-width: 620px) {
+  @media (max-width: 680px) {
     .options-grid, .grid-2 { grid-template-columns: 1fr; }
+    .question-media-layout.has-image { grid-template-columns: 1fr; }
+    .image-frame { height: 205px; }
     .card { padding: 20px; }
+    h1 { font-size: 1.85rem; }
   }
 
   .option-btn {
     text-align: left;
     padding: 15px 18px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.07);
-    color: #fff;
-    font-size: 1rem;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.055);
+    color: #f8fafc;
+    font-size: 0.98rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.18s ease;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
 
   .option-btn:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.35);
+    transform: translateY(-1px);
   }
 
   .option-btn.selected {
     border-color: #38bdf8;
-    background: rgba(56, 189, 248, 0.24);
-  }
-
-  .option-btn.correct {
-    border-color: #22c55e;
-    background: rgba(34, 197, 94, 0.28);
-  }
-
-  .option-btn.wrong {
-    border-color: #ef4444;
-    background: rgba(239, 68, 68, 0.28);
+    background: rgba(56, 189, 248, 0.22);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
   }
 
   .option-letter {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.14);
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.12);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -361,35 +512,57 @@
     flex-shrink: 0;
   }
 
+  .option-btn.selected .option-letter {
+    background: #38bdf8;
+    color: #090d16;
+  }
+
   .status-banner {
-    margin-top: 14px;
+    margin-top: 15px;
     padding: 12px 16px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.08);
-    font-size: 0.92rem;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.9rem;
     text-align: center;
-    color: #e2e8f0;
+    color: #cbd5e1;
   }
 
   .scoreboard {
     margin-top: 18px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
   }
 
   .score-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 16px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.06);
+    padding: 13px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .score-row.top-1 {
-    background: linear-gradient(90deg, rgba(245, 158, 11, 0.25), rgba(234, 179, 8, 0.1));
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.24), rgba(234, 179, 8, 0.08));
     border: 1px solid rgba(245, 158, 11, 0.5);
+  }
+
+  .delta-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-left: 8px;
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+  }
+
+  .delta-pill.zero {
+    background: rgba(148, 163, 184, 0.16);
+    color: #94a3b8;
   }
 
   table {
@@ -400,14 +573,15 @@
   }
 
   th, td {
-    padding: 10px 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     text-align: left;
   }
 
   th {
     color: var(--text-muted);
     font-weight: 700;
+    background: rgba(255, 255, 255, 0.03);
   }
 
   .cat-chips {
@@ -418,30 +592,38 @@
   }
 
   .cat-chip {
-    padding: 7px 12px;
+    padding: 7px 13px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.05);
     color: #cbd5e1;
-    transition: all 0.2s;
+    transition: all 0.18s;
     user-select: none;
   }
 
+  .cat-chip:hover {
+    border-color: rgba(56, 189, 248, 0.5);
+  }
+
   .cat-chip.active {
-    background: rgba(56, 189, 248, 0.25);
+    background: rgba(56, 189, 248, 0.22);
     border-color: #38bdf8;
     color: #fff;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.2);
   }
 </style>
 </head>
 <body>
 <div class="container">
   <div class="card" id="mainCard">
-    <h1>⚡ Bilgi Arenası</h1>
-    <p class="subtitle">Çok Oyunculu Canlı Bilgi, Bulmaca ve Müzik Yarışması</p>
+    <div class="brand-header">
+      <div class="brand-pill">⚡ Canlı Çok Oyunculu Arena</div>
+      <h1>Bilgi Arenası</h1>
+      <p class="subtitle">Genişletilmiş Görsel Mimari, Şantiye Malzemeleri, Bulmaca & Güncel Müzik Yarışması</p>
+    </div>
 
     <!-- GİRİŞ EKRANI -->
     <div id="screenEntry" class="screen active">
@@ -494,16 +676,19 @@
               <option value="15" selected>15 Soru</option>
               <option value="20">20 Soru</option>
               <option value="25">25 Soru</option>
+              <option value="30">30 Soru</option>
+              <option value="40">40 Soru</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Kategori Filtresi (En az 1 seç)</label>
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">
-              Bulmaca: 42 sn • İnşaat/Zor: 30 sn • Müzik: 10 sn • Diğer: 22-25 sn
+            <label>Kategori Süreleri</label>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px; line-height:1.45;">
+              Bulmaca: 42 sn • İnşaat: 28 sn • Mimari/Görsel: 20 sn • Müzik: 7 sn
             </div>
           </div>
         </div>
         <div class="form-group">
+          <label>Kategoriler (En az 1 kategori seçili olmalı)</label>
           <div class="cat-chips" id="categoryChips"></div>
         </div>
       </div>
@@ -522,7 +707,7 @@
       <div class="top-bar">
         <span class="cat-pill" id="gameCategoryBadge">Kategori</span>
         <span class="cat-pill" id="gameProgressBadge">Soru 1 / 15</span>
-        <span class="cat-pill" id="gameTimerBadge">⏱ 25 sn</span>
+        <span class="cat-pill timer-pill" id="gameTimerBadge">⏱ 25 sn</span>
       </div>
 
       <div class="timer-wrap">
@@ -530,13 +715,24 @@
       </div>
 
       <div class="question-box">
-        <div class="question-text" id="questionText">Soru yükleniyor...</div>
-        <div class="audio-box" id="audioBox" style="display:none;">
-          <div>
-            <strong>🎵 Gerçek Sanatçı Kaydı (3.5 sn)</strong>
-            <div style="font-size:0.82rem; color:#fbcfe8;">Dikkat! Her soruda yalnızca 1 kez dinleme hakkın var.</div>
+        <div class="question-media-layout" id="questionMediaLayout">
+          <div class="image-frame" id="questionImageFrame" style="display:none;">
+            <img id="questionImage" src="" alt="Soru Görseli" loading="eager" />
+            <span class="image-tag" id="questionImageTag">📷 Görsel Soru</span>
           </div>
-          <button class="btn btn-primary" id="btnPlaySnippet" style="width:auto; padding:10px 18px;">▶ Parçayı Çal</button>
+          <div>
+            <div class="question-text" id="questionText">Soru yükleniyor...</div>
+            <div class="audio-box" id="audioBox" style="display:none;">
+              <div>
+                <div style="display:flex; align-items:center;">
+                  <span class="eq-bars" id="eqBars"><span></span><span></span><span></span><span></span></span>
+                  <strong>Gerçek Sanatçı Kaydı (3.5 sn)</strong>
+                </div>
+                <div style="font-size:0.8rem; color:#fbcfe8; margin-top:3px;">Süre 7 saniye! Her soruda 1 dinleme hakkın var.</div>
+              </div>
+              <button class="btn btn-primary" id="btnPlaySnippet" style="width:auto; padding:10px 18px;">▶ Parçayı Çal</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -547,21 +743,21 @@
 
     <!-- ARA SKOR EKRANI -->
     <div id="screenRoundResult" class="screen">
-      <h2 style="text-align:center; margin-bottom:8px;" id="roundResultTitle">Tur Özeti</h2>
-      <p class="subtitle" id="roundCorrectAnswerText" style="color:#86efac; font-weight:600;"></p>
+      <h2 style="text-align:center; margin-bottom:8px; font-size:1.45rem;" id="roundResultTitle">Tur Özeti</h2>
+      <p class="subtitle" id="roundCorrectAnswerText" style="color:#86efac; font-weight:700; font-size:1rem;"></p>
       <div class="scoreboard" id="roundScoreboard"></div>
       <div class="status-banner" id="nextRoundBanner">Sonraki soruya geçiliyor...</div>
     </div>
 
     <!-- FİNAL EKRANI -->
     <div id="screenFinal" class="screen">
-      <h2 style="text-align:center; font-size:1.7rem; margin-bottom:6px;">🏆 Yarışma Tamamlandı!</h2>
+      <h2 style="text-align:center; font-size:1.8rem; margin-bottom:6px;">🏆 Yarışma Tamamlandı!</h2>
       <p class="subtitle">Final Sıralaması ve Hata Analiz Tablosu</p>
 
       <div class="scoreboard" id="finalScoreboard"></div>
 
       <div id="mistakesSection" style="margin-top:24px; display:none;">
-        <h3 style="font-size:1.1rem; margin-bottom:6px; color:#fda4af;">❌ Hatalı Cevapladığın Sorular</h3>
+        <h3 style="font-size:1.08rem; margin-bottom:6px; color:#fda4af;">❌ Hatalı Cevapladığın Sorular</h3>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -589,68 +785,61 @@
 // 1. KATEGORİ TEMALARI VE SÜRE AYARLARI
 // ============================================================================
 const CATEGORY_CONFIG = {
-  "Spor": {
-    icon: "⚽",
-    duration: 22,
-    bg: "linear-gradient(135deg, #064e3b 0%, #065f46 45%, #022c22 100%)",
-    overlay: "radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.28), transparent 65%)",
-    border: "rgba(52, 211, 153, 0.35)"
+  "Mimari & Yapılar": {
+    icon: "🏙️",
+    duration: 20,
+    bg: "linear-gradient(135deg, #0c192c 0%, #1e3a8a 48%, #0f172a 100%)",
+    overlay: "radial-gradient(circle at 75% 20%, rgba(96, 165, 250, 0.32), transparent 65%)",
+    border: "rgba(96, 165, 250, 0.42)"
   },
-  "Genel Kültür": {
-    icon: "🌍",
-    duration: 22,
-    bg: "linear-gradient(135deg, #0f172a 0%, #1d4ed8 48%, #0c4a6e 100%)",
-    overlay: "radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.28), transparent 65%)",
-    border: "rgba(56, 189, 248, 0.35)"
-  },
-  "Bulmaca": {
-    icon: "🧩",
-    duration: 42, // Bulmaca soruları için rahat okuma ve akıl yürütme süresi
-    bg: "linear-gradient(135deg, #2e1065 0%, #581c87 48%, #1e1b4b 100%)",
-    overlay: "radial-gradient(circle at 30% 25%, rgba(192, 132, 252, 0.3), transparent 65%)",
-    border: "rgba(192, 132, 252, 0.4)"
+  "İnşaat & Malzeme": {
+    icon: "🏗️",
+    duration: 28,
+    bg: "linear-gradient(135deg, #271506 0%, #92400e 48%, #18181b 100%)",
+    overlay: "radial-gradient(circle at 25% 25%, rgba(251, 191, 36, 0.3), transparent 65%)",
+    border: "rgba(251, 191, 36, 0.42)"
   },
   "Müzik & Sanatçı": {
     icon: "🎵",
-    duration: 10,
-    bg: "linear-gradient(135deg, #4c0519 0%, #831843 48%, #3b0764 100%)",
-    overlay: "radial-gradient(circle at 75% 30%, rgba(244, 114, 182, 0.3), transparent 65%)",
-    border: "rgba(244, 114, 182, 0.4)"
+    duration: 7, // 7 saniye
+    bg: "linear-gradient(135deg, #3b0722 0%, #831843 48%, #2e1065 100%)",
+    overlay: "radial-gradient(circle at 75% 30%, rgba(244, 114, 182, 0.34), transparent 65%)",
+    border: "rgba(244, 114, 182, 0.45)"
   },
-  "İnşaat & Mühendislik": {
-    icon: "🏗️",
-    duration: 30,
-    bg: "linear-gradient(135deg, #451a03 0%, #92400e 48%, #1c1917 100%)",
-    overlay: "radial-gradient(circle at 25% 25%, rgba(251, 191, 36, 0.26), transparent 65%)",
-    border: "rgba(251, 191, 36, 0.38)"
+  "Bulmaca": {
+    icon: "🧩",
+    duration: 42,
+    bg: "linear-gradient(135deg, #1e0a3c 0%, #581c87 48%, #17153b 100%)",
+    overlay: "radial-gradient(circle at 30% 25%, rgba(192, 132, 252, 0.32), transparent 65%)",
+    border: "rgba(192, 132, 252, 0.42)"
+  },
+  "Spor": {
+    icon: "⚽",
+    duration: 20,
+    bg: "linear-gradient(135deg, #042f24 0%, #065f46 48%, #022c22 100%)",
+    overlay: "radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.3), transparent 65%)",
+    border: "rgba(52, 211, 153, 0.38)"
+  },
+  "Genel Kültür": {
+    icon: "🌍",
+    duration: 20,
+    bg: "linear-gradient(135deg, #0b132b 0%, #1d4ed8 48%, #0c4a6e 100%)",
+    overlay: "radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.28), transparent 65%)",
+    border: "rgba(56, 189, 248, 0.38)"
   },
   "Tarih": {
     icon: "🏛️",
-    duration: 24,
-    bg: "linear-gradient(135deg, #431407 0%, #7c2d12 48%, #1f2937 100%)",
-    overlay: "radial-gradient(circle at 70% 20%, rgba(251, 146, 60, 0.26), transparent 65%)",
-    border: "rgba(251, 146, 60, 0.35)"
+    duration: 22,
+    bg: "linear-gradient(135deg, #2d0e06 0%, #7c2d12 48%, #1c1917 100%)",
+    overlay: "radial-gradient(circle at 70% 20%, rgba(251, 146, 60, 0.28), transparent 65%)",
+    border: "rgba(251, 146, 60, 0.38)"
   },
   "Bilim & Teknoloji": {
     icon: "🔬",
-    duration: 25,
-    bg: "linear-gradient(135deg, #083344 0%, #0e7490 48%, #0f172a 100%)",
-    overlay: "radial-gradient(circle at 20% 80%, rgba(34, 211, 238, 0.28), transparent 65%)",
+    duration: 22,
+    bg: "linear-gradient(135deg, #062832 0%, #0e7490 48%, #0f172a 100%)",
+    overlay: "radial-gradient(circle at 20% 80%, rgba(34, 211, 238, 0.3), transparent 65%)",
     border: "rgba(34, 211, 238, 0.38)"
-  },
-  "Coğrafya": {
-    icon: "🧭",
-    duration: 22,
-    bg: "linear-gradient(135deg, #042f2e 0%, #115e59 48%, #0f172a 100%)",
-    overlay: "radial-gradient(circle at 80% 75%, rgba(45, 212, 191, 0.26), transparent 65%)",
-    border: "rgba(45, 212, 191, 0.35)"
-  },
-  "Sinema & Dizi": {
-    icon: "🎬",
-    duration: 22,
-    bg: "linear-gradient(135deg, #3f0d12 0%, #7f1d1d 48%, #18181b 100%)",
-    overlay: "radial-gradient(circle at 50% 20%, rgba(248, 113, 113, 0.26), transparent 65%)",
-    border: "rgba(248, 113, 113, 0.35)"
   }
 };
 
@@ -658,9 +847,9 @@ function applyCategoryTheme(category) {
   const cfg = CATEGORY_CONFIG[category];
   const card = document.getElementById("mainCard");
   if (!cfg) {
-    document.body.style.background = "linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)";
-    document.body.style.setProperty("--dynamic-bg", "radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 60%)");
-    card.style.borderColor = "rgba(255, 255, 255, 0.14)";
+    document.body.style.background = "linear-gradient(135deg, #070b19 0%, #17153b 50%, #090d16 100%)";
+    document.body.style.setProperty("--dynamic-bg", "radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.2), transparent 60%)");
+    card.style.borderColor = "rgba(255, 255, 255, 0.12)";
     return;
   }
   document.body.style.background = cfg.bg;
@@ -669,35 +858,673 @@ function applyCategoryTheme(category) {
 }
 
 // ============================================================================
-// 2. SORU HAVUZU
+// 2. GENİŞLETİLMİŞ VEKTÖREL ŞANTİYE / MALZEME & KESİT İLLÜSTRASYONLARI
 // ============================================================================
-// Müzik & Sanatçı havuzu: Yalnızca gerçek sanatçının kendi sesinden resmi önizleme
-// kayıtları (iTunes Search API üzerinden gerçek orijinal sanatçı master kayıtları)
-// kullanılır. Sentetik/AI/TTS/robotik vokal üreten tüm parçalar havuzdan çıkarıldı.
+function svgDataUri(svgContent) {
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svgContent.trim());
+}
+
+const MATERIAL_SVGS = {
+  nervurluDonati: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#0f172a"/>
+      <g transform="rotate(-24 200 150)">
+        <rect x="-40" y="95" width="480" height="34" rx="6" fill="#cbd5e1"/>
+        <g fill="#334155">
+          <polygon points="10,95 24,95 14,129 0,129"/><polygon points="45,95 59,95 49,129 35,129"/>
+          <polygon points="80,95 94,95 84,129 70,129"/><polygon points="115,95 129,95 119,129 105,129"/>
+          <polygon points="150,95 164,95 154,129 140,129"/><polygon points="185,95 199,95 189,129 175,129"/>
+          <polygon points="220,95 234,95 224,129 210,129"/><polygon points="255,95 269,95 259,129 245,129"/>
+          <polygon points="290,95 304,95 294,129 280,129"/><polygon points="325,95 339,95 329,129 315,129"/>
+          <polygon points="360,95 374,95 364,129 350,129"/>
+        </g>
+        <rect x="-40" y="165" width="480" height="34" rx="6" fill="#94a3b8"/>
+        <g fill="#1e293b">
+          <polygon points="20,165 34,165 24,199 10,199"/><polygon points="55,165 69,165 59,199 45,199"/>
+          <polygon points="90,165 104,165 94,199 80,199"/><polygon points="125,165 139,165 129,199 115,199"/>
+          <polygon points="160,165 174,165 164,199 150,199"/><polygon points="195,165 209,165 199,199 185,199"/>
+          <polygon points="230,165 244,165 234,199 220,199"/><polygon points="265,165 279,165 269,199 255,199"/>
+          <polygon points="300,165 314,165 304,199 290,199"/><polygon points="335,165 349,165 339,199 325,199"/>
+        </g>
+      </g>
+    </svg>
+  `),
+  gazbeton: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#1c1917"/>
+      <polygon points="70,115 240,65 340,105 170,155" fill="#f8fafc"/>
+      <polygon points="70,115 170,155 170,245 70,205" fill="#cbd5e1"/>
+      <polygon points="170,155 340,105 340,195 170,245" fill="#94a3b8"/>
+      <g fill="#64748b" opacity="0.6">
+        <circle cx="105" cy="155" r="2.5"/><circle cx="135" cy="175" r="2"/><circle cx="120" cy="195" r="3"/>
+        <circle cx="210" cy="175" r="2.5"/><circle cx="255" cy="160" r="3"/><circle cx="295" cy="145" r="2"/>
+        <circle cx="235" cy="200" r="2"/><circle cx="280" cy="180" r="2.5"/><circle cx="185" cy="115" r="2.2"/>
+        <circle cx="230" cy="100" r="2.5"/><circle cx="145" cy="120" r="2"/>
+      </g>
+    </svg>
+  `),
+  slumpKonisi: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#0f172a"/>
+      <rect x="60" y="235" width="280" height="14" rx="4" fill="#475569"/>
+      <polygon points="165,75 235,75 265,235 135,235" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="3"/>
+      <rect x="112" y="218" width="23" height="17" rx="3" fill="#38bdf8"/>
+      <rect x="265" y="218" width="23" height="17" rx="3" fill="#38bdf8"/>
+      <line x1="152" y1="125" x2="132" y2="125" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+      <line x1="248" y1="125" x2="268" y2="125" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+      <text x="200" y="160" text-anchor="middle" fill="#e2e8f0" font-size="14" font-family="sans-serif" font-weight="bold">H = 30 cm</text>
+      <text x="200" y="182" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="sans-serif">Ø10 / Ø20 cm</text>
+    </svg>
+  `),
+  ipeProfil: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#18181b"/>
+      <path d="M 110 55 H 290 V 88 H 218 V 212 H 290 V 245 H 110 V 212 H 182 V 88 H 110 Z" fill="#f59e0b" fill-opacity="0.85" stroke="#fde68a" stroke-width="3"/>
+      <line x1="200" y1="40" x2="200" y2="260" stroke="#94a3b8" stroke-dasharray="6 4" stroke-width="1.5"/>
+      <line x1="90" y1="150" x2="310" y2="150" stroke="#94a3b8" stroke-dasharray="6 4" stroke-width="1.5"/>
+    </svg>
+  `),
+  etriyeKesit: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#111827"/>
+      <rect x="115" y="45" width="170" height="210" rx="8" fill="#374151" stroke="#6b7280" stroke-width="2"/>
+      <rect x="135" y="65" width="130" height="170" rx="14" fill="none" stroke="#38bdf8" stroke-width="6"/>
+      <line x1="152" y1="82" x2="174" y2="104" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+      <line x1="164" y1="72" x2="186" y2="94" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="148" cy="78" r="9" fill="#f97316"/>
+      <circle cx="252" cy="78" r="9" fill="#f97316"/>
+      <circle cx="148" cy="222" r="9" fill="#f97316"/>
+      <circle cx="252" cy="222" r="9" fill="#f97316"/>
+      <circle cx="200" cy="222" r="9" fill="#f97316"/>
+    </svg>
+  `),
+  geotekstilMembran: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#1e1b4b"/>
+      <ellipse cx="140" cy="165" rx="34" ry="68" fill="#cbd5e1"/>
+      <ellipse cx="140" cy="165" rx="12" ry="26" fill="#334155"/>
+      <path d="M 140 97 L 290 72 C 310 72 324 102 324 140 C 324 178 310 208 290 208 L 140 233 Z" fill="#e2e8f0" opacity="0.9"/>
+      <path d="M 210 198 L 345 215 L 255 245 L 140 233 Z" fill="#94a3b8"/>
+    </svg>
+  `),
+  epsStrafor: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#0f172a"/>
+      <polygon points="85,105 245,65 325,95 165,135" fill="#ffffff"/>
+      <polygon points="85,105 165,135 165,225 85,195" fill="#e2e8f0"/>
+      <polygon points="165,135 325,95 325,185 165,225" fill="#cbd5e1"/>
+      <g fill="#94a3b8" opacity="0.45">
+        <circle cx="110" cy="145" r="4"/><circle cx="122" cy="152" r="4"/><circle cx="134" cy="160" r="4"/>
+        <circle cx="115" cy="168" r="4"/><circle cx="142" cy="180" r="4"/><circle cx="195" cy="165" r="4"/>
+        <circle cx="215" cy="158" r="4"/><circle cx="245" cy="148" r="4"/><circle cx="275" cy="140" r="4"/>
+        <circle cx="225" cy="182" r="4"/><circle cx="265" cy="170" r="4"/>
+      </g>
+    </svg>
+  `),
+  paspayiTakoz: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#0f172a"/>
+      <!-- Kalıp yüzeyi -->
+      <rect x="40" y="220" width="320" height="22" fill="#78350f" stroke="#b45309" stroke-width="2"/>
+      <!-- Donatı çubuğu -->
+      <rect x="40" y="138" width="320" height="22" rx="4" fill="#94a3b8"/>
+      <!-- Plastik / Beton Paspayı Takozu -->
+      <path d="M 165 220 L 180 158 H 220 L 235 220 Z" fill="#38bdf8" fill-opacity="0.85" stroke="#bae6fd" stroke-width="2"/>
+      <circle cx="200" cy="149" r="15" fill="none" stroke="#38bdf8" stroke-width="5"/>
+      <line x1="265" y1="160" x2="265" y2="220" stroke="#fbbf24" stroke-width="2.5"/>
+      <text x="275" y="195" fill="#fbbf24" font-size="14" font-family="sans-serif" font-weight="bold">c (3-5 cm)</text>
+    </svg>
+  `),
+  hasirCelik: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#18181b"/>
+      <g stroke="#cbd5e1" stroke-width="5">
+        <line x1="60" y1="60" x2="340" y2="60"/><line x1="60" y1="105" x2="340" y2="105"/>
+        <line x1="60" y1="150" x2="340" y2="150"/><line x1="60" y1="195" x2="340" y2="195"/>
+        <line x1="60" y1="240" x2="340" y2="240"/>
+        <line x1="80" y1="40" x2="80" y2="260"/><line x1="140" y1="40" x2="140" y2="260"/>
+        <line x1="200" y1="40" x2="200" y2="260"/><line x1="260" y1="40" x2="260" y2="260"/>
+        <line x1="320" y1="40" x2="320" y2="260"/>
+      </g>
+      <g fill="#f97316">
+        <circle cx="80" cy="60" r="4"/><circle cx="140" cy="105" r="4"/><circle cx="200" cy="150" r="4"/>
+        <circle cx="260" cy="195" r="4"/><circle cx="320" cy="240" r="4"/><circle cx="260" cy="105" r="4"/>
+        <circle cx="140" cy="195" r="4"/>
+      </g>
+    </svg>
+  `),
+  yatayDelikliTugla: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#1c1917"/>
+      <polygon points="80,100 250,60 330,95 160,135" fill="#ea580c"/>
+      <polygon points="80,100 160,135 160,235 80,200" fill="#c2410c"/>
+      <polygon points="160,135 330,95 330,195 160,235" fill="#9a3412"/>
+      <!-- Delikler -->
+      <g fill="#292524">
+        <rect x="180" y="140" width="24" height="16" rx="2" transform="skewY(-13)"/>
+        <rect x="215" y="140" width="24" height="16" rx="2" transform="skewY(-13)"/>
+        <rect x="250" y="140" width="24" height="16" rx="2" transform="skewY(-13)"/>
+        <rect x="285" y="140" width="24" height="16" rx="2" transform="skewY(-13)"/>
+        <rect x="180" y="168" width="24" height="16" rx="2" transform="skewY(-13)"/>
+        <rect x="215" y="168" width="24" height="16" rx="2" transform="skewY(-13)"/>
+        <rect x="250" y="168" width="24" height="16" rx="2" transform="skewY(-13)"/>
+        <rect x="285" y="168" width="24" height="16" rx="2" transform="skewY(-13)"/>
+      </g>
+    </svg>
+  `),
+  foreKazik: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#0f172a"/>
+      <!-- Zemin katmanları -->
+      <rect x="40" y="90" width="320" height="75" fill="#78350f" opacity="0.6"/>
+      <rect x="40" y="165" width="320" height="105" fill="#451a03" opacity="0.8"/>
+      <!-- Radye temel başlığı -->
+      <rect x="70" y="65" width="260" height="28" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2"/>
+      <!-- Kazık gövdeleri -->
+      <rect x="115" y="93" width="38" height="165" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
+      <rect x="247" y="93" width="38" height="165" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
+      <line x1="125" y1="93" x2="125" y2="255" stroke="#f97316" stroke-width="2" stroke-dasharray="5 3"/>
+      <line x1="143" y1="93" x2="143" y2="255" stroke="#f97316" stroke-width="2" stroke-dasharray="5 3"/>
+      <line x1="257" y1="93" x2="257" y2="255" stroke="#f97316" stroke-width="2" stroke-dasharray="5 3"/>
+      <line x1="275" y1="93" x2="275" y2="255" stroke="#f97316" stroke-width="2" stroke-dasharray="5 3"/>
+    </svg>
+  `),
+  drenajLevhasi: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#111827"/>
+      <!-- Perde duvar -->
+      <rect x="95" y="45" width="60" height="210" fill="#64748b"/>
+      <!-- Bitüm su yalıtımı -->
+      <rect x="155" y="45" width="12" height="210" fill="#090d16"/>
+      <!-- Kabarcıklı HDPE drenaj levhası -->
+      <rect x="167" y="45" width="14" height="210" fill="#991b1b"/>
+      <g fill="#dc2626">
+        <circle cx="184" cy="65" r="6"/><circle cx="184" cy="90" r="6"/><circle cx="184" cy="115" r="6"/>
+        <circle cx="184" cy="140" r="6"/><circle cx="184" cy="165" r="6"/><circle cx="184" cy="190" r="6"/>
+        <circle cx="184" cy="215" r="6"/><circle cx="184" cy="240" r="6"/>
+      </g>
+      <!-- Dolgu toprağı -->
+      <rect x="192" y="45" width="120" height="210" fill="#713f12" opacity="0.55"/>
+    </svg>
+  `),
+  neoprenMesnet: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#0f172a"/>
+      <!-- Üst kiriş -->
+      <rect x="80" y="65" width="240" height="55" rx="4" fill="#94a3b8"/>
+      <!-- Elastomerik + çelik plakalı katmanlı mesnet -->
+      <rect x="135" y="120" width="130" height="12" fill="#1e293b"/>
+      <rect x="135" y="132" width="130" height="5" fill="#38bdf8"/>
+      <rect x="135" y="137" width="130" height="12" fill="#1e293b"/>
+      <rect x="135" y="149" width="130" height="5" fill="#38bdf8"/>
+      <rect x="135" y="154" width="130" height="12" fill="#1e293b"/>
+      <!-- Alt kolon başlığı -->
+      <rect x="115" y="166" width="170" height="75" rx="4" fill="#64748b"/>
+    </svg>
+  `),
+  karotNumunesi: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#18181b"/>
+      <!-- Silindirik karot numunesi -->
+      <path d="M 150 75 V 225 A 50 18 0 0 0 250 225 V 75 Z" fill="#94a3b8"/>
+      <ellipse cx="200" cy="75" rx="50" ry="18" fill="#cbd5e1" stroke="#e2e8f0" stroke-width="2"/>
+      <!-- Agrega taşları ve kesilmiş donatı izi -->
+      <circle cx="175" cy="120" r="7" fill="#475569"/><circle cx="220" cy="145" r="9" fill="#334155"/>
+      <circle cx="185" cy="180" r="8" fill="#475569"/><circle cx="215" cy="205" r="6" fill="#334155"/>
+      <ellipse cx="200" cy="150" rx="10" ry="6" fill="#ea580c"/>
+    </svg>
+  `),
+  nivоMira: svgDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="#0f172a"/>
+      <!-- Optik Nivo -->
+      <rect x="75" y="110" width="95" height="34" rx="6" fill="#eab308"/>
+      <rect x="170" y="115" width="18" height="24" rx="2" fill="#38bdf8"/>
+      <line x1="122" y1="144" x2="90" y2="255" stroke="#cbd5e1" stroke-width="5"/>
+      <line x1="122" y1="144" x2="154" y2="255" stroke="#cbd5e1" stroke-width="5"/>
+      <line x1="122" y1="144" x2="122" y2="255" stroke="#94a3b8" stroke-width="4"/>
+      <!-- Yatay Bakış Çizgisi -->
+      <line x1="188" y1="127" x2="290" y2="127" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- Mira Cetveli -->
+      <rect x="290" y="45" width="26" height="210" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+      <g fill="#ef4444">
+        <rect x="290" y="60" width="14" height="10"/><rect x="290" y="85" width="14" height="10"/>
+        <rect x="290" y="110" width="14" height="10"/><rect x="290" y="135" width="14" height="10"/>
+        <rect x="290" y="160" width="14" height="10"/><rect x="290" y="185" width="14" height="10"/>
+        <rect x="290" y="210" width="14" height="10"/>
+      </g>
+    </svg>
+  `)
+};
+
+// ============================================================================
+// 3. GÜNCEL POPÜLER TÜRKÇE & YABANCI HİTLER + KLASİKLER (MÜZİK HAVUZU)
+// ============================================================================
 const VERIFIED_REAL_ARTIST_TRACKS = [
+  // Güncel Türkçe Pop / Rap / Alternatif Hit Sanatçılar
+  { artist: "BLOK3", query: "BLOK3 Kayıp Kalp", options: ["BLOK3", "Lvbel C5", "Uzi", "Çakal"], answer: 0 },
+  { artist: "BLOK3", query: "BLOK3 Aklına Ben Geleceğim", options: ["Sefo", "BLOK3", "Motive", "Ati242"], answer: 1 },
+  { artist: "Mert Demir", query: "Mert Demir Ateşe Düştüm", options: ["Emir Can İğrek", "Semicenk", "Mert Demir", "Mabel Matiz"], answer: 2 },
+  { artist: "Mert Demir", query: "Mert Demir Antidepresan", options: ["Kaan Boşnak", "Mert Demir", "Can Bonomo", "Yalın"], answer: 1 },
+  { artist: "Semicenk", query: "Semicenk Düşer Aklıma", options: ["Semicenk", "Reynmen", "Bilal Sonses", "Kurtuluş Kuş"], answer: 0 },
+  { artist: "Semicenk", query: "Semicenk Sevecek Sandım", options: ["Oğuzhan Koç", "Buray", "Semicenk", "İlyas Yalçıntaş"], answer: 2 },
+  { artist: "Simge", query: "Simge Aşkın Olayım", options: ["Gülşen", "Zeynep Bastık", "Simge", "Hadise"], answer: 2 },
+  { artist: "Zeynep Bastık", query: "Zeynep Bastık Lan", options: ["Zeynep Bastık", "Edis", "Melek Mosso", "Derya Uluğ"], answer: 0 },
+  { artist: "Edis", query: "Edis Martılar", options: ["Murat Boz", "Edis", "Kenan Doğulu", "Tarkan"], answer: 1 },
+  { artist: "Mabel Matiz", query: "Mabel Matiz Fan", options: ["Mabel Matiz", "Mert Demir", "Cem Adrian", "Göksel"], answer: 0 },
+  { artist: "Melike Şahin", query: "Melike Şahin Tutuşmuş Beraber", options: ["Melek Mosso", "Sıla", "Melike Şahin", "Kalben"], answer: 2 },
+  { artist: "Emir Can İğrek", query: "Emir Can İğrek Ali Cabbar", options: ["Emir Can İğrek", "Manuş Baba", "Mavi Gri", "Dedublüman"], answer: 0 },
+  { artist: "Dedublüman", query: "Dedublüman Belki", options: ["Yüzyüzeyken Konuşuruz", "Madrigal", "Dedublüman", "Dolu Kadehi Ters Tut"], answer: 2 },
+  { artist: "Madrigal", query: "Madrigal Seni Dert Etmeler", options: ["Madrigal", "Pinhani", "Adamlar", "Mor ve Ötesi"], answer: 0 },
+  { artist: "Sefo", query: "Sefo Bilmem Mi", options: ["Murda", "Sefo", "Ben Fero", "Ezhel"], answer: 1 },
+  { artist: "Lvbel C5", query: "Lvbel C5 Gaz Pedal", options: ["Çakal", "Reckol", "Lvbel C5", "Batuflex"], answer: 2 },
+  { artist: "Ati242", query: "Ati242 Değişmene Rağmen", options: ["Ati242", "Şehinşah", "Khontkar", "Allame"], answer: 0 },
+  { artist: "Hande Yener", query: "Hande Yener Benden Sonra", options: ["Demet Akalın", "Hande Yener", "Gülşen", "Ajda Pekkan"], answer: 1 },
+  { artist: "Gülşen", query: "Gülşen Lolita", options: ["Hadise", "Sertab Erener", "Gülşen", "İrem Derici"], answer: 2 },
+  { artist: "Manifest", query: "Manifest Zamansızdık", options: ["Manifest", "Hepsi", "Big5", "Kızılcık"], answer: 0 },
+
+  // Efsane Türkçe Klasikler
   { artist: "Tarkan", query: "Tarkan Şımarık", options: ["Tarkan", "Mustafa Sandal", "Kenan Doğulu", "Serdar Ortaç"], answer: 0 },
   { artist: "Sezen Aksu", query: "Sezen Aksu Gülümse", options: ["Ajda Pekkan", "Sezen Aksu", "Sertab Erener", "Nazan Öncel"], answer: 1 },
   { artist: "Müslüm Gürses", query: "Müslüm Gürses Nilüfer", options: ["İbrahim Tatlıses", "Ferdi Tayfur", "Müslüm Gürses", "Orhan Gencebay"], answer: 2 },
   { artist: "Barış Manço", query: "Barış Manço Gülpembe", options: ["Cem Karaca", "Erkin Koray", "Edip Akbayram", "Barış Manço"], answer: 3 },
-  { artist: "Cem Karaca", query: "Cem Karaca Tamirci Çırağı", options: ["Cem Karaca", "Barış Manço", "Moğollar", "Haluk Levent"], answer: 0 },
   { artist: "Duman", query: "Duman Senden Daha Güzel", options: ["Mor ve Ötesi", "Duman", "athena", "maNga"], answer: 1 },
   { artist: "Mor ve Ötesi", query: "Mor ve Ötesi Bir Derdim Var", options: ["Teoman", "Gripin", "Mor ve Ötesi", "Şebnem Ferah"], answer: 2 },
-  { artist: "Şebnem Ferah", query: "Şebnem Ferah Sil Baştan", options: ["Sertab Erener", "Hande Yener", "Göksel", "Şebnem Ferah"], answer: 3 },
-  { artist: "Teoman", query: "Teoman Paramparça", options: ["Teoman", "Kıraç", "Haluk Levent", "Yalın"], answer: 0 },
-  { artist: "Sertab Erener", query: "Sertab Erener Everyway That I Can", options: ["Hadise", "Sertab Erener", "Gülşen", "Demet Akalın"], answer: 1 },
   { artist: "Ceza", query: "Ceza Holocaust", options: ["Sagopa Kajmer", "Ezhel", "Ceza", "Fuat Ergin"], answer: 2 },
-  { artist: "Sagopa Kajmer", query: "Sagopa Kajmer Galiba", options: ["Ceza", "Norm Ender", "Allame", "Sagopa Kajmer"], answer: 3 },
-  { artist: "Ezhel", query: "Ezhel Geceler", options: ["Ezhel", "Murda", "Uzi", "Ben Fero"], answer: 0 },
-  { artist: "Stromae", query: "Stromae Alors on danse", options: ["Indila", "Stromae", "Gims", "Zaz"], answer: 1 },
-  { artist: "Eminem", query: "Eminem Lose Yourself", options: ["50 Cent", "Dr. Dre", "Eminem", "Snoop Dogg"], answer: 2 },
-  { artist: "Queen", query: "Queen Bohemian Rhapsody", options: ["The Beatles", "Pink Floyd", "Led Zeppelin", "Queen"], answer: 3 },
-  { artist: "Michael Jackson", query: "Michael Jackson Billie Jean", options: ["Michael Jackson", "Prince", "Stevie Wonder", "George Michael"], answer: 0 },
-  { artist: "Adele", query: "Adele Rolling in the Deep", options: ["Amy Winehouse", "Adele", "Rihanna", "Beyoncé"], answer: 1 },
+
+  // Güncel Global Pop & Dünya Hitleri
+  { artist: "Sabrina Carpenter", query: "Sabrina Carpenter Espresso", options: ["Sabrina Carpenter", "Ariana Grande", "Olivia Rodrigo", "Dua Lipa"], answer: 0 },
+  { artist: "Billie Eilish", query: "Billie Eilish Birds of a Feather", options: ["Lana Del Rey", "Billie Eilish", "Lorde", "Tate McRae"], answer: 1 },
+  { artist: "Lady Gaga", query: "Lady Gaga Die With A Smile", options: ["Taylor Swift", "Katy Perry", "Lady Gaga", "Miley Cyrus"], answer: 2 },
+  { artist: "Benson Boone", query: "Benson Boone Beautiful Things", options: ["Teddy Swims", "Hozier", "Benson Boone", "Shawn Mendes"], answer: 2 },
+  { artist: "Teddy Swims", query: "Teddy Swims Lose Control", options: ["Teddy Swims", "Rag'n'Bone Man", "Lewis Capaldi", "Sam Smith"], answer: 0 },
+  { artist: "Shaboozey", query: "Shaboozey A Bar Song Tipsy", options: ["Post Malone", "Shaboozey", "Morgan Wallen", "Lil Nas X"], answer: 1 },
+  { artist: "Taylor Swift", query: "Taylor Swift Cruel Summer", options: ["Selena Gomez", "Taylor Swift", "Katy Perry", "Camila Cabello"], answer: 1 },
   { artist: "The Weeknd", query: "The Weeknd Blinding Lights", options: ["Bruno Mars", "Drake", "The Weeknd", "Post Malone"], answer: 2 },
-  { artist: "Coldplay", query: "Coldplay Viva La Vida", options: ["Imagine Dragons", "Maroon 5", "U2", "Coldplay"], answer: 3 }
+  { artist: "Dua Lipa", query: "Dua Lipa Houdini", options: ["Dua Lipa", "Bebe Rexha", "Ava Max", "Rita Ora"], answer: 0 },
+  { artist: "Stromae", query: "Stromae Alors on danse", options: ["Indila", "Stromae", "Gims", "Zaz"], answer: 1 }
 ];
 
+// ============================================================================
+// 4. GENİŞLETİLMİŞ RESİMLİ MİMARİ, RESİMLİ İNŞAAT & DİĞER KATEGORİLER
+// ============================================================================
 const STATIC_QUESTIONS = [
+  // ================= RESİMLİ MİMARİ & YAPILAR (18 GÖRSELLİ SORU) =================
+  {
+    category: "Mimari & Yapılar",
+    question: "828 metre yüksekliğiyle dünyanın en yüksek gökdeleni olan ve görselde yer alan bu ikonik yapı hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Burj.jpg?width=720",
+    imageTag: "🏙️ Dünya Mimarisi",
+    options: ["Burj Khalifa (Dubai)", "Shanghai Tower (Şanghay)", "Merdeka 118 (Kuala Lumpur)", "Taipei 101 (Taipei)"],
+    answer: 0
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "1889 Dünya Fuarı için Gustave Eiffel tarafından tasarlanan ve görselde görülen demir kule hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Tour_Eiffel_Wikimedia_Commons.jpg?width=720",
+    imageTag: "🗼 Tarihi Yapı",
+    options: ["Tokyo Kulesi", "Eyfel Kulesi", "Blackpool Kulesi", "CN Kulesi"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "Roma İmparatorluğu döneminde inşa edilen ve gladyatör dövüşlerine ev sahipliği yapan bu dev amfitiyatro hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_Rome.jpg?width=720",
+    imageTag: "🏛️ Antik Mimari",
+    options: ["Parthenon", "Kolezyum (Colosseum)", "Efes Antik Tiyatrosu", "Pantheon"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "Babür İmparatoru Şah Cihan tarafından eşi Mümtaz Mahal anısına Hindistan'ın Agra şehrinde yaptırılan bu anıt mezar hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Taj_Mahal_Front.JPG?width=720",
+    imageTag: "🕌 Dünya Mirası",
+    options: ["Kızıl Kale", "Tac Mahal", "Hümayun Türbesi", "Sultanahmet Camii"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "537 yılında İmparator I. Justinianus tarafından yaptırılan ve İstanbul'un tarihi silüetini belirleyen bu başyapıt hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Hagia_Sophia_(8395709547).jpg?width=720",
+    imageTag: "🕌 İstanbul Mirası",
+    options: ["Süleymaniye Camii", "Ayasofya", "Fatih Camii", "Nuruosmaniye Camii"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "Danimarkalı mimar Jørn Utzon tarafından yelken formunda tasarlanan ve UNESCO Dünya Mirası listesinde yer alan bu yapı hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/SydneyOperaHouse.jpg?width=720",
+    imageTag: "🎭 Modern Mimari",
+    options: ["Guggenheim Müzesi", "Sidney Opera Binası", "Louvre Piramidi", "Oslo Opera Binası"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "Zemin oturması nedeniyle inşaat sürecinden itibaren eğik duran ve İtalya'da yer alan bu ünlü çan kulesi hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/The_Leaning_Tower_of_Pisa_SB.jpeg?width=720",
+    imageTag: "🇮🇹 İtalyan Mimarisi",
+    options: ["San Marco Çan Kulesi", "Pisa Kulesi", "Giotto Çan Kulesi", "Torre dei Lamberti"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "Atina Akropolisi'nde tanrıça Athena adına inşa edilen ve Dor düzeninin en seçkin örneği sayılan antik tapınak hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/The_Parthenon_in_Athens.jpg?width=720",
+    imageTag: "🏛️ Antik Yunan",
+    options: ["Parthenon", "Artemis Tapınağı", "Zeus Tapınağı", "Erekhtheion"],
+    answer: 0
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "1348 yılında Cenevizliler tarafından İstanbul'da inşa edilen ve Haliç ile Boğaz'ı gören bu tarihi kule hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Galata_Tower_2022.jpg?width=720",
+    imageTag: "🏰 İstanbul Simgesi",
+    options: ["Kız Kulesi", "Galata Kulesi", "Beyazıt Kulesi", "Rumeli Hisarı"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "1550-1557 yılları arasında Mimar Sinan'ın 'kalfalık eserim' olarak nitelendirdiği ve İstanbul'da inşa ettiği külliye hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Suleymaniye_Mosque_Istanbul_2013.jpg?width=720",
+    imageTag: "🕌 Osmanlı Mimarisi",
+    options: ["Selimiye Camii", "Süleymaniye Camii", "Şehzade Camii", "Mihrimah Sultan Camii"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "Edirne'de yer alan ve Mimar Sinan'ın 'ustalık eserim' dediği, 43.28 metre yüksekliğinde tek kubbeli başyapıt hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Selimiye_Mosque,_Dome.jpg?width=720",
+    imageTag: "🕌 Mimar Sinan",
+    options: ["Eski Camii", "Üç Şerefeli Camii", "Selimiye Camii", "Muradiye Camii"],
+    answer: 2
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "Antoni Gaudí'nin Barselona'da 1882'de yapımına başlanan ve organik doğa formlarından esinlenen ünlü bazilikası hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Sagrada_Familia_01.jpg?width=720",
+    imageTag: "⛪ Art Nouveau",
+    options: ["Sagrada Família", "Casa Batlló", "Barselona Katedrali", "Park Güell"],
+    answer: 0
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "San Francisco Körfezi ile Büyük Okyanus'u birbirine bağlayan boğaz üzerinde 1937'de açılan ünlü asma köprü hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/GoldenGateBridge-001.jpg?width=720",
+    imageTag: "🌉 Mühendislik Harikası",
+    options: ["Brooklyn Köprüsü", "Golden Gate Köprüsü", "Akashi Kaikyō Köprüsü", "Manhattan Köprüsü"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "Frank Lloyd Wright tarafından 1935'te Pensilvanya'da bir şelalenin tam üzerine konsol teraslarla inşa edilen modern konut hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Fallingwater_-_DSC05639.JPG?width=720",
+    imageTag: "🏡 Organik Mimari",
+    options: ["Villa Savoye", "Şelale Evi (Fallingwater)", "Farnsworth Evi", "Guggenheim Evi"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "İspanya'nın Bilbao kentinde Frank Gehry tarafından titanyum kaplı kıvrımlı yüzeylerle tasarlanan çağdaş sanat müzesi hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Museo_Guggenheim_Bilbao.jpg?width=720",
+    imageTag: "🏛️ Dekonstrüktivizm",
+    options: ["Guggenheim Müzesi Bilbao", "Louvre Abu Dabi", "Centre Pompidou", "Walt Disney Konser Salonu"],
+    answer: 0
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "452 metre yüksekliğiyle 1998-2004 yılları arasında dünyanın en yüksek binaları unvanını taşıyan Malezya'daki ikiz gökdelenler hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Petronas_Panorama_II.jpg?width=720",
+    imageTag: "🏙️ İkiz Kuleler",
+    options: ["Petronas İkiz Kuleleri", "Marina Bay Sands", "Canton Kulesi", "Jin Mao Kulesi"],
+    answer: 0
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "Ürdün'de pembe-kırmızı kumtaşı kayalıklara oyularak inşa edilen ve Nebatiler'in başkenti olan antik kent yapısı hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Al_Khazneh_Petra_edit_2.jpg?width=720",
+    imageTag: "🏜️ Kaya Mimarisi",
+    options: ["Palmyra", "Petra (El-Hazne)", "Hatra", "Persepolis"],
+    answer: 1
+  },
+  {
+    category: "Mimari & Yapılar",
+    question: "New York Manhattan'da 1931 yılında tamamlanan ve Art Deco mimari tarzının en ünlü temsilcisi olan 102 katlı gökdelen hangisidir?",
+    imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Empire_State_Building_(aerial_view).jpg?width=720",
+    imageTag: "🏙️ Art Deco",
+    options: ["Chrysler Binası", "Empire State Binası", "One World Trade Center", "Flatiron Binası"],
+    answer: 1
+  },
+
+  // ================= RESİMLİ İNŞAAT & MALZEME (18 SORU: 15 GÖRSELLİ + 3 TEKNİK) =================
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde yüzeyi çıkıntılı (dişli) olarak üretilen ve beton ile aderansı (kenetlenmeyi) artırarak sıyrılmayı önleyen yapı malzemesi hangisidir?",
+    imageUrl: MATERIAL_SVGS.nervurluDonati,
+    imageTag: "🔩 Şantiye Malzemesi",
+    options: [
+      "Düz (S220) inşaat demiri",
+      "Nervürlü (S420/B420C) inşaat demiri",
+      "Öngerme halatı",
+      "Galvanizli trapez sac"
+    ],
+    answer: 1
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde gözenekli hafif yapısıyla dikkat çeken, yüksek ısı yalıtımı sağlayan ve özel yapıştırıcısıyla örülen duvar malzemesi hangisidir?",
+    imageUrl: MATERIAL_SVGS.gazbeton,
+    imageTag: "🧱 Duvar Malzemesi",
+    options: [
+      "Gazbeton (Ytong) blok",
+      "Pres tuğla",
+      "Bims (pomza) blok",
+      "Klinker kaplama tuğlası"
+    ],
+    answer: 0
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde şantiyede taze betonun kıvamını (işlenebilirliğini) ölçmek için kullanılan standart deney ekipmanı hangisidir?",
+    imageUrl: MATERIAL_SVGS.slumpKonisi,
+    imageTag: "🧪 Beton Deneyi",
+    options: [
+      "Vicat iğnesi",
+      "Abrams (Slump / Çökme) konisi",
+      "Schmidt çekici",
+      "Blaine hava geçirgenlik cihazı"
+    ],
+    answer: 1
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde kesiti verilen ve çelik konstrüksiyon yapılarda eğilme momentine karşı yüksek dayanım sağladığı için kiriş olarak tercih edilen sıcak hadde profil hangisidir?",
+    imageUrl: MATERIAL_SVGS.ipeProfil,
+    imageTag: "🏗️ Yapısal Çelik",
+    options: [
+      "Kutu (RHS) profil",
+      "IPE / HEA (I kesitli) çelik profil",
+      "NPU (U kesitli) profil",
+      "L (Korniyer) köşebent"
+    ],
+    answer: 1
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görseldeki betonarme kolon kesitinde boyuna donatıları dıştan saran ve 135° kanca ile bükülen enine kesme donatısına ne ad verilir?",
+    imageUrl: MATERIAL_SVGS.etriyeKesit,
+    imageTag: "📐 Betonarme Kesit",
+    options: [
+      "Pilye",
+      "Etriye",
+      "Sehpa donatısı",
+      "Tevzi donatısı"
+    ],
+    answer: 1
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde rulo halinde görülen, temel drenajında ve yol alt temelinde zemin tabakalarının birbirine karışmasını önleyip suyu süzen malzeme hangisidir?",
+    imageUrl: MATERIAL_SVGS.geotekstilMembran,
+    imageTag: "🛣️ Altyapı & Yalıtım",
+    options: [
+      "Geotekstil keçe",
+      "Bitümlü shingle",
+      "PVC su tutucu bant",
+      "Alçıpan levha"
+    ],
+    answer: 0
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde kapalı hücreli veya boncuklu yapısıyla dış cephe mantolama sistemlerinde ısı yalıtım levhası olarak kullanılan malzeme hangisidir?",
+    imageUrl: MATERIAL_SVGS.epsStrafor,
+    imageTag: "🌡️ Isı Yalıtımı",
+    options: [
+      "EPS (Genleştirilmiş Polistiren) ısı yalıtım levhası",
+      "OSB-3 ahşap yonga levha",
+      "Betopan çimentolu yonga levha",
+      "Onduline oluklu çatı levhası"
+    ],
+    answer: 0
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde kalıp ile donatı çubuğu arasına yerleştirilerek beton örtü tabakası kalınlığını sabit tutan ve donatının korozyonunu önleyen parça hangisidir?",
+    imageUrl: MATERIAL_SVGS.paspayiTakoz,
+    imageTag: "📏 Kalıp & Donatı",
+    options: [
+      "Tie-rod (gergi) mili",
+      "Paspayı takozu (spacer)",
+      "Tayrot somunu",
+      "Manşon ek parçası"
+    ],
+    answer: 1
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde birbirine dik nervürlü çubukların kesişim noktalarından elektrik direnç kaynağı ile birleştirilmesiyle üretilen ve döşemelerde kullanılan donatı hangisidir?",
+    imageUrl: MATERIAL_SVGS.hasirCelik,
+    imageTag: "🕸️ Döşeme Donatısı",
+    options: [
+      "Çelik hasır (Q / R tipi)",
+      "Kafes kiriş",
+      "Gabion tel sepet",
+      "Rabitz teli"
+    ],
+    answer: 0
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde pişmiş kilden üretilen, iç boşlukları sayesinde ses ve ısı yalıtımına katkı sağlayan ve bölme duvarlarda kullanılan yapı malzemesi hangisidir?",
+    imageUrl: MATERIAL_SVGS.yatayDelikliTugla,
+    imageTag: "🧱 Kargir Malzeme",
+    options: [
+      "Yatay delikli fabrika tuğlası",
+      "Ateş (şamot) tuğlası",
+      "Kilitli parke taşı",
+      "Cam tuğla"
+    ],
+    answer: 0
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde zayıf yüzey tabakalarını geçerek üstyapı yüklerini derinlerdeki sağlam zemine aktarmak için uygulanan derin temel sistemi hangisidir?",
+    imageUrl: MATERIAL_SVGS.foreKazik,
+    imageTag: "⛏️ Geoteknik & Temel",
+    options: [
+      "Mütemadi (sürekli) temel",
+      "Fore kazık temel sistemi",
+      "Tekil (pabuç) temel",
+      "Taş duvar temel"
+    ],
+    answer: 1
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde bodrum perde duvarlarında su yalıtım katmanını geri dolgu sırasında mekanik darbelerden koruyan ve hidrostatik basıncı azaltan kabarcıklı levha hangisidir?",
+    imageUrl: MATERIAL_SVGS.drenajLevhasi,
+    imageTag: "💧 Temel Yalıtımı",
+    options: [
+      "HDPE kabarcıklı drenaj levhası",
+      "Polikarbonat oluklu levha",
+      "Alüminyum kompozit panel",
+      "MDF lam levha"
+    ],
+    answer: 0
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde köprü ve viyadük kirişleri ile kolon başlıkları arasına yerleştirilerek termal genleşme ve deprem hareketlerini sönümleyen katmanlı eleman hangisidir?",
+    imageUrl: MATERIAL_SVGS.neoprenMesnet,
+    imageTag: "🌉 Köprü Mühendisliği",
+    options: [
+      "Elastomerik (Neopren) mesnet",
+      "Ankraj plakası",
+      "Gergi gijonu",
+      "Genleşme derz profili"
+    ],
+    answer: 0
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde mevcut betonarme yapıların basınç dayanımını belirlemek için elmas uçlu karotiyer ile silindirik olarak alınan test örneği hangisidir?",
+    imageUrl: MATERIAL_SVGS.karotNumunesi,
+    imageTag: "🔬 Yapı Denetimi",
+    options: [
+      "Küp şahit numune",
+      "Karot numunesi",
+      "Harç prizması",
+      "Zemin SPT tüpü"
+    ],
+    answer: 1
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Görselde şantiyede kot farklarını belirlemek ve tesviye ölçümleri yapmak için optik nivo ile birlikte okunan dereceli ölçü cetveline ne ad verilir?",
+    imageUrl: MATERIAL_SVGS.nivоMira,
+    imageTag: "🔭 Harita & Ölçme",
+    options: [
+      "Jalon",
+      "Mira",
+      "Reflektör prizma",
+      "Şakül"
+    ],
+    answer: 1
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "İmar planlarında 'KAKS' (Emsal) kavramı neyi ifade eder?",
+    options: [
+      "Bina taban alanının parsel alanına oranını",
+      "Toplam inşaat alanının parsel alanına oranını",
+      "Bina yüksekliğinin yol genişliğine oranını",
+      "Çekme mesafelerinin toplamını"
+    ],
+    answer: 1
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "Beton sınıflarında kullanılan 'C30/37' ifadesindeki 30 değeri neyi belirtir?",
+    options: [
+      "28 günlük karakteristik silindir basınç dayanımını (MPa)",
+      "28 günlük karakteristik küp basınç dayanımını (MPa)",
+      "Maksimum agrega çapını (mm)",
+      "Su/Çimento oranını (%)"
+    ],
+    answer: 0
+  },
+  {
+    category: "İnşaat & Malzeme",
+    question: "TBDY 2018 (Türkiye Bina Deprem Yönetmeliği) kapsamında kolon-kiriş birleşim bölgelerinde etriye sıklaştırması yapılmasının temel amacı nedir?",
+    options: [
+      "Beton dökümünü hızlandırmak",
+      "Kesme dayanımını ve betonun sargılanma (süneklik) kapasitesini artırmak",
+      "Kalıp söküm süresini kısaltmak",
+      "Bina toplam ağırlığını azaltmak"
+    ],
+    answer: 1
+  },
+
   // ================= BULMACA (42 sn) =================
   {
     category: "Bulmaca",
@@ -737,21 +1564,9 @@ const STATIC_QUESTIONS = [
   },
   {
     category: "Bulmaca",
-    question: "Hiç ıslanmadan suyun altından geçebilen ama ne kadar yağmur yağarsa yağsın ıslanmayan şey nedir?",
-    options: ["Balık", "Gölge", "Denizaltı", "Bulut"],
-    answer: 1
-  },
-  {
-    category: "Bulmaca",
     question: "Bir apartmanda 1'den 100'e kadar kapı numaraları yazılacaktır. '9' rakamı toplam kaç kez kullanılır?",
     options: ["10", "11", "19", "20"],
     answer: 3
-  },
-  {
-    category: "Bulmaca",
-    question: "Kardeşin 6 yaşındayken sen onun iki katı yaşındaydın. Şimdi kardeşin 40 yaşında olduğuna göre sen kaç yaşındasın?",
-    options: ["80", "46", "52", "74"],
-    answer: 1
   },
   {
     category: "Bulmaca",
@@ -761,18 +1576,12 @@ const STATIC_QUESTIONS = [
   },
   {
     category: "Bulmaca",
-    question: "Bir elektrikli tren kuzeye doğru 100 km/s hızla giderken rüzgar güneyden 40 km/s hızla esiyor. Trenin dumanı hangi yöne gider?",
-    options: ["Kuzeye", "Güneye", "Doğuya", "Dumanı çıkmaz"],
-    answer: 3
-  },
-  {
-    category: "Bulmaca",
     question: "Bir çekmecede 10 siyah ve 10 beyaz çorap karışık duruyor. Karanlıkta en az kaç çorap alırsan kesinlikle aynı renk bir çift çorabın olur?",
     options: ["2", "3", "11", "12"],
     answer: 1
   },
 
-  // ================= SPOR (22 sn) =================
+  // ================= SPOR (20 sn) =================
   {
     category: "Spor",
     question: "Fenerbahçe SK hangi yıl kurulmuştur?",
@@ -803,80 +1612,8 @@ const STATIC_QUESTIONS = [
     options: ["Senna ve Prost", "Schumacher ve Hamilton", "Vettel ve Verstappen", "Alonso ve Lauda"],
     answer: 1
   },
-  {
-    category: "Spor",
-    question: "2022 FIFA Dünya Kupası finalinde Arjantin hangi ülkeyi penaltılarla mağlup etmiştir?",
-    options: ["Brezilya", "Hırvatistan", "Fransa", "Hollanda"],
-    answer: 2
-  },
-  {
-    category: "Spor",
-    question: "Voleybolda bir takım set içinde en fazla kaç oyuncu değişikliği yapabilir?",
-    options: ["3", "5", "6", "Sınırsız"],
-    answer: 2
-  },
-  {
-    category: "Spor",
-    question: "Alex de Souza Fenerbahçe formasıyla Süper Lig'de hangi sezon gol kralı olmuştur?",
-    options: ["2004-2005 ve 2007-2008", "2006-2007 ve 2010-2011", "2005-2006 ve 2009-2010", "2008-2009 ve 2011-2012"],
-    answer: 1
-  },
 
-  // ================= İNŞAAT & MÜHENDİSLİK (30 sn) =================
-  {
-    category: "İnşaat & Mühendislik",
-    question: "İmar planlarında 'KAKS' (Emsal) kavramı neyi ifade eder?",
-    options: [
-      "Bina taban alanının parsel alanına oranını",
-      "Toplam inşaat alanının parsel alanına oranını",
-      "Bina yüksekliğinin yol genişliğine oranını",
-      "Çekme mesafelerinin toplamını"
-    ],
-    answer: 1
-  },
-  {
-    category: "İnşaat & Mühendislik",
-    question: "Beton sınıflarında kullanılan 'C30/37' ifadesindeki 30 değeri neyi belirtir?",
-    options: [
-      "28 günlük karakteristik silindir basınç dayanımını (MPa)",
-      "28 günlük karakteristik küp basınç dayanımını (MPa)",
-      "Maksimum agrega çapını (mm)",
-      "Su/Çimento oranını (%)"
-    ],
-    answer: 0
-  },
-  {
-    category: "İnşaat & Mühendislik",
-    question: "Türkiye Bina Deprem Yönetmeliği (TBDY 2018) kapsamında en sıkı zemin sınıfı aşağıdakilerden hangisidir?",
-    options: ["ZA", "ZC", "ZD", "ZE"],
-    answer: 0
-  },
-  {
-    category: "İnşaat & Mühendislik",
-    question: "Bir parselin yola terk işlemi tamamlandıktan sonra tescil işlemleri hangi kurum tarafından yürütülür?",
-    options: ["Çevre Şehircilik İl Müdürlüğü", "Tapu ve Kadastro Müdürlüğü", "Büyükşehir İmar Dairesi", "Milli Emlak Genel Müdürlüğü"],
-    answer: 1
-  },
-  {
-    category: "İnşaat & Mühendislik",
-    question: "Betonarme kirişlerde kesme kuvvetini karşılamak amacıyla donatıları saran enine donatıya ne ad verilir?",
-    options: ["Pilye", "Etriye", "Çiroz", "Gövde donatısı"],
-    answer: 1
-  },
-  {
-    category: "İnşaat & Mühendislik",
-    question: "İmar planlarında 'TAKS' (Taban Alanı Kat Sayısı) 0.40 olan 1.000 m² bir parselde binanın taban oturumu en fazla kaç m² olabilir?",
-    options: ["250 m²", "400 m²", "600 m²", "1.400 m²"],
-    answer: 1
-  },
-  {
-    category: "İnşaat & Mühendislik",
-    question: "Çelik yapılarda yüksek mukavemetli ön germeli bulonların sıkılmasında kullanılan temel kontrol aracı nedir?",
-    options: ["Şakül", "Tork anahtarı", "Nivo", "Slump konisi"],
-    answer: 1
-  },
-
-  // ================= GENEL KÜLTÜR (22 sn) =================
+  // ================= GENEL KÜLTÜR (20 sn) =================
   {
     category: "Genel Kültür",
     question: "Türk Lirası'ndan altı sıfır hangi yıl atılmıştır?",
@@ -891,12 +1628,6 @@ const STATIC_QUESTIONS = [
   },
   {
     category: "Genel Kültür",
-    question: "Satrançta başlangıç pozisyonunda beyaz vezir hangi renk karede durur?",
-    options: ["Beyaz karede", "Siyah karede", "Oyuncunun seçimine göre", "Kralın sağında"],
-    answer: 0
-  },
-  {
-    category: "Genel Kültür",
     question: "Dünyanın en derin gölü olan Baykal Gölü hangi ülkededir?",
     options: ["Kanada", "Rusya", "Kazakistan", "Moğolistan"],
     answer: 1
@@ -908,18 +1639,12 @@ const STATIC_QUESTIONS = [
     answer: 1
   },
 
-  // ================= TARİH (24 sn) =================
+  // ================= TARİH (22 sn) =================
   {
     category: "Tarih",
     question: "İstanbul'un fethi hangi tarihte gerçekleşmiştir?",
     options: ["29 Mayıs 1453", "23 Nisan 1453", "19 Mayıs 1453", "30 Ağustos 1453"],
     answer: 0
-  },
-  {
-    category: "Tarih",
-    question: "Kurtuluş Savaşı'nın genelgesini içeren Amasya Genelgesi hangi yılda yayımlanmıştır?",
-    options: ["1918", "1919", "1920", "1921"],
-    answer: 1
   },
   {
     category: "Tarih",
@@ -934,7 +1659,7 @@ const STATIC_QUESTIONS = [
     answer: 1
   },
 
-  // ================= BİLİM & TEKNOLOJİ (25 sn) =================
+  // ================= BİLİM & TEKNOLOJİ (22 sn) =================
   {
     category: "Bilim & Teknoloji",
     question: "Periyodik tabloda atom numarası 79 olan ve 'Au' sembolüyle gösterilen element hangisidir?",
@@ -952,69 +1677,21 @@ const STATIC_QUESTIONS = [
     question: "Güneş sistemindeki en büyük gezegen hangisidir?",
     options: ["Satürn", "Neptün", "Jüpiter", "Uranüs"],
     answer: 2
-  },
-  {
-    category: "Bilim & Teknoloji",
-    question: "Işık boşlukta saniyede yaklaşık kaç kilometre yol alır?",
-    options: ["150.000 km", "300.000 km", "450.000 km", "1.000.000 km"],
-    answer: 1
-  },
-
-  // ================= COĞRAFYA (22 sn) =================
-  {
-    category: "Coğrafya",
-    question: "Türkiye'nin yüzölçümü bakımından en büyük ili hangisidir?",
-    options: ["Ankara", "Sivas", "Konya", "Erzurum"],
-    answer: 2
-  },
-  {
-    category: "Coğrafya",
-    question: "Çanakkale Boğazı hangi iki denizi birbirine bağlar?",
-    options: ["Karadeniz ve Marmara", "Marmara ve Ege", "Ege ve Akdeniz", "Karadeniz ve Ege"],
-    answer: 1
-  },
-  {
-    category: "Coğrafya",
-    question: "Hem Asya hem Avrupa kıtasında toprağı bulunan şehir aşağıdakilerden hangisidir?",
-    options: ["Atina", "İstanbul", "Bakü", "Kahire"],
-    answer: 1
-  },
-
-  // ================= SİNEMA & DİZİ (22 sn) =================
-  {
-    category: "Sinema & Dizi",
-    question: "Cem Yılmaz'ın yazıp oynadığı G.O.R.A. filminde kötü karakter Komutan Logar'ı kim canlandırmıştır?",
-    options: ["Ozan Güven", "Cem Yılmaz", "Rasim Öztekin", "Şafak Sezer"],
-    answer: 1
-  },
-  {
-    category: "Sinema & Dizi",
-    question: "'Gibi' dizisinde Yılmaz, İlkkan ve Ersoy karakterlerinden hangisi sık sık saçma sapan iddialara girip kendini zor duruma sokar?",
-    options: ["Yılmaz", "İlkkan", "Ersoy", "Hepsi"],
-    answer: 3
-  },
-  {
-    category: "Sinema & Dizi",
-    question: "Yüzüklerin Efendisi üçlemesinin yönetmeni kimdir?",
-    options: ["Christopher Nolan", "Steven Spielberg", "Peter Jackson", "Ridley Scott"],
-    answer: 2
   }
 ];
 
 // ============================================================================
-// 3. GERÇEK SANATÇI SES ÖNİZLEMELERİNİ YÜKLEME VE DOĞRULAMA
+// 5. GERÇEK SANATÇI SES ÖNİZLEMELERİNİ YÜKLEME VE DOĞRULAMA
 // ============================================================================
 let verifiedMusicQuestions = [];
 
 async function loadRealArtistQuestions() {
   const results = [];
-  // Yalnızca gerçek sanatçıların resmi katalog kayıtlarını çekiyoruz;
-  // remix, karaoke, cover, AI, instrumental gibi varyantları kesinlikle eliyoruz.
   const forbiddenKeywords = ["karaoke", "tribute", "cover", "remix", "instrumental", "ai ", "synthesizer", "midi", "8-bit", "lullaby"];
 
   const tasks = VERIFIED_REAL_ARTIST_TRACKS.map(async (item) => {
     try {
-      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(item.query)}&entity=song&limit=5`;
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(item.query)}&entity=song&limit=6`;
       const res = await fetch(url);
       const data = await res.json();
       if (!data.results || !data.results.length) return;
@@ -1036,9 +1713,7 @@ async function loadRealArtistQuestions() {
           previewUrl: validTrack.previewUrl
         });
       }
-    } catch (e) {
-      // Ağ hatası olursa sessizce atla, bozuk ses ekleme
-    }
+    } catch (e) {}
   });
 
   await Promise.all(tasks);
@@ -1046,7 +1721,7 @@ async function loadRealArtistQuestions() {
 }
 
 // ============================================================================
-// 4. ÇOK OYUNCULU AĞ (PEERJS) VE OYUN DURUMU
+// 6. ÇOK OYUNCULU AĞ (PEERJS) VE OYUN DURUMU
 // ============================================================================
 let peer = null;
 let isHost = false;
@@ -1056,17 +1731,16 @@ let myId = "";
 let myName = "";
 let roomCode = "";
 
-let players = []; // { id, name, isHost, score }
+let players = [];
 let selectedCategories = new Set(Object.keys(CATEGORY_CONFIG));
 
-// Oyun değişkenleri
 let gameQuestions = [];
 let currentQIndex = 0;
 let qStartTime = 0;
 let qDuration = 25;
 let timerInterval = null;
 let hasAnsweredCurrent = false;
-let currentAnswers = {}; // playerId -> { optionIndex, points }
+let currentAnswers = {};
 let myMistakes = [];
 let snippetAudio = null;
 let snippetPlayed = false;
@@ -1113,9 +1787,15 @@ function renderLobbyPlayers() {
   players.forEach((p) => {
     const li = document.createElement("li");
     li.className = "player-item";
+    const initial = (p.name || "?").charAt(0).toUpperCase();
     li.innerHTML = `
-      <span><strong>${escapeHtml(p.name)}</strong> ${p.id === myId ? "(Sen)" : ""}</span>
-      <span class="badge ${p.isHost ? "badge-mod" : ""}">${p.isHost ? "👑 Oda Kurucusu" : "Oyuncu"}</span>
+      <div class="player-info">
+        <span class="avatar-circle">${escapeHtml(initial)}</span>
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          <strong>${escapeHtml(p.name)}</strong> ${p.id === myId ? "<span style='color:#38bdf8;'>(Sen)</span>" : ""}
+        </span>
+      </div>
+      <span class="badge ${p.isHost ? "badge-mod" : ""}">${p.isHost ? "👑 Kurucu" : "Oyuncu"}</span>
     `;
     list.appendChild(li);
   });
@@ -1150,7 +1830,7 @@ async function initPeer(customId = null) {
 }
 
 // ============================================================================
-// 5. ODA KURMA VE KATILMA
+// 7. ODA KURMA VE KATILMA
 // ============================================================================
 window.addEventListener("DOMContentLoaded", () => {
   loadRealArtistQuestions();
@@ -1191,7 +1871,7 @@ window.addEventListener("DOMContentLoaded", () => {
       await initPeer(code);
       isHost = true;
       roomCode = code;
-      players = [{ id: myId, name: myName, isHost: true, score: 0 }];
+      players = [{ id: myId, name: myName, isHost: true, score: 0, lastDelta: 0 }];
 
       peer.on("connection", (conn) => {
         conn.on("open", () => {
@@ -1259,7 +1939,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btnBackToLobby").onclick = () => {
     applyCategoryTheme(null);
     if (isHost) {
-      players.forEach((p) => (p.score = 0));
+      players.forEach((p) => { p.score = 0; p.lastDelta = 0; });
       broadcast({ type: "RETURN_LOBBY", players });
       setupLobbyUI();
     } else {
@@ -1280,13 +1960,13 @@ function setupLobbyUI() {
 }
 
 // ============================================================================
-// 6. HOST VE CLIENT MESAJ YÖNETİMİ
+// 8. HOST VE CLIENT MESAJ YÖNETİMİ
 // ============================================================================
 function handleHostReceive(senderId, msg) {
   if (msg.type === "JOIN") {
     if (players.length >= 8) return;
     if (!players.find((p) => p.id === senderId)) {
-      players.push({ id: senderId, name: msg.name, isHost: false, score: 0 });
+      players.push({ id: senderId, name: msg.name, isHost: false, score: 0, lastDelta: 0 });
     }
     renderLobbyPlayers();
     broadcast({ type: "LOBBY_UPDATE", players });
@@ -1306,7 +1986,7 @@ function handleClientReceive(msg) {
   } else if (msg.type === "NEXT_QUESTION") {
     renderQuestionScreen(msg.question, msg.index, msg.total, msg.duration);
   } else if (msg.type === "ROUND_RESULT") {
-    showRoundResultScreen(msg.correctIndex, msg.players, msg.isLast);
+    showRoundResultScreen(msg.correctIndex, msg.correctText, msg.players, msg.isLast);
   } else if (msg.type === "FINAL_RESULT") {
     showFinalScreen(msg.players);
   } else if (msg.type === "RETURN_LOBBY") {
@@ -1316,7 +1996,7 @@ function handleClientReceive(msg) {
 }
 
 // ============================================================================
-// 7. OYUN AKIŞI, SÜRE VE PUANLAMA
+// 9. OYUN AKIŞI, GÖRSEL & SES YÖNETİMİ VE ANINDA CEVAP GÖSTERİMİ
 // ============================================================================
 function shuffle(arr) {
   const a = [...arr];
@@ -1340,7 +2020,7 @@ function startNewMatch() {
   }
 
   gameQuestions = shuffle(pool).slice(0, count);
-  players.forEach((p) => (p.score = 0));
+  players.forEach((p) => { p.score = 0; p.lastDelta = 0; });
   myMistakes = [];
   currentQIndex = 0;
 
@@ -1349,10 +2029,12 @@ function startNewMatch() {
 
 function sendQuestionToAll(index, isFirst = false) {
   const q = gameQuestions[index];
-  const cfg = CATEGORY_CONFIG[q.category] || { duration: 25 };
+  const cfg = CATEGORY_CONFIG[q.category] || { duration: 22 };
   const duration = cfg.duration;
 
   currentAnswers = {};
+  players.forEach((p) => (p.lastDelta = 0));
+
   const payload = {
     type: isFirst ? "START_MATCH" : "NEXT_QUESTION",
     question: q,
@@ -1378,7 +2060,6 @@ function renderQuestionScreen(q, index, total, duration) {
   hasAnsweredCurrent = false;
   snippetPlayed = false;
 
-  // Kategoriye göre anlık arka plan renk geçişi
   applyCategoryTheme(q.category);
 
   const cfg = CATEGORY_CONFIG[q.category] || { icon: "❓" };
@@ -1388,9 +2069,29 @@ function renderQuestionScreen(q, index, total, duration) {
   document.getElementById("questionText").textContent = q.question;
   document.getElementById("gameStatusBanner").textContent = "Cevabını seç!";
 
-  // Müzik sorusu kontrolü (sadece gerçek sanatçı kaydı)
+  // Görsel soru alanı
+  const layout = document.getElementById("questionMediaLayout");
+  const imgFrame = document.getElementById("questionImageFrame");
+  const imgEl = document.getElementById("questionImage");
+  const imgTag = document.getElementById("questionImageTag");
+
+  if (q.imageUrl) {
+    layout.classList.add("has-image");
+    imgFrame.style.display = "flex";
+    imgEl.src = q.imageUrl;
+    imgTag.textContent = q.imageTag || "📷 Görsel Soru";
+  } else {
+    layout.classList.remove("has-image");
+    imgFrame.style.display = "none";
+    imgEl.src = "";
+  }
+
+  // Müzik sorusu alanı (7 sn süre, 3.5 sn gerçek sanatçı kesiti)
   const audioBox = document.getElementById("audioBox");
   const playBtn = document.getElementById("btnPlaySnippet");
+  const eqBars = document.getElementById("eqBars");
+  eqBars.classList.remove("playing");
+
   if (q.previewUrl) {
     audioBox.style.display = "flex";
     playBtn.disabled = false;
@@ -1400,13 +2101,14 @@ function renderQuestionScreen(q, index, total, duration) {
       snippetPlayed = true;
       playBtn.disabled = true;
       playBtn.textContent = "🔊 Çalınıyor...";
+      eqBars.classList.add("playing");
 
       snippetAudio = new Audio(q.previewUrl);
       snippetAudio.volume = 0.85;
       snippetAudio.play().catch(() => {});
 
-      // 3.5 saniyelik gerçek sanatçı kesiti
       setTimeout(() => {
+        eqBars.classList.remove("playing");
         if (snippetAudio) {
           snippetAudio.pause();
           playBtn.textContent = "✓ Dinlendi";
@@ -1503,18 +2205,21 @@ function recordAnswer(playerId, optionIndex, elapsedSec) {
   let points = 0;
 
   if (optionIndex === q.answer) {
-    // 10 puan üzerinden hıza bağlı azalan puanlama (minimum 5 puan)
     const ratio = Math.max(0, Math.min(1, 1 - elapsedSec / qDuration));
     points = Math.max(5, Math.round(5 + ratio * 5));
   }
 
   currentAnswers[playerId] = { optionIndex, points };
   const player = players.find((p) => p.id === playerId);
-  if (player) player.score += points;
+  if (player) {
+    player.score += points;
+    player.lastDelta = points;
+  }
 
   const activePlayerIds = new Set(players.map((p) => p.id));
   const answeredActiveCount = Object.keys(currentAnswers).filter((id) => activePlayerIds.has(id)).length;
 
+  // Herkes cevapladığı anda süreyi beklemeden doğrudan cevabı ve skoru göster
   if (answeredActiveCount >= players.length && players.length > 0) {
     clearInterval(timerInterval);
     finishCurrentRound();
@@ -1524,15 +2229,17 @@ function recordAnswer(playerId, optionIndex, elapsedSec) {
 function finishCurrentRound() {
   const q = gameQuestions[currentQIndex];
   const isLast = currentQIndex + 1 >= gameQuestions.length;
+  const correctText = q.options[q.answer] || "";
 
   broadcast({
     type: "ROUND_RESULT",
     correctIndex: q.answer,
+    correctText,
     players,
     isLast
   });
 
-  showRoundResultScreen(q.answer, players, isLast);
+  showRoundResultScreen(q.answer, correctText, players, isLast);
 
   if (isHost) {
     setTimeout(() => {
@@ -1542,30 +2249,33 @@ function finishCurrentRound() {
       } else {
         sendQuestionToAll(currentQIndex + 1, false);
       }
-    }, 3800);
+    }, 3400);
   }
 }
 
-function showRoundResultScreen(correctIndex, updatedPlayers, isLast) {
+function showRoundResultScreen(correctIndex, correctText, updatedPlayers, isLast) {
   clearInterval(timerInterval);
   if (snippetAudio) snippetAudio.pause();
 
   players = updatedPlayers;
   const sorted = [...players].sort((a, b) => b.score - a.score);
 
-  const activeQ = gameQuestions[currentQIndex];
-  const optLabel = activeQ && activeQ.options && activeQ.options[correctIndex] ? ` — ${activeQ.options[correctIndex]}` : "";
+  const labelSuffix = correctText ? ` — ${correctText}` : "";
   document.getElementById("roundCorrectAnswerText").textContent =
-    `Doğru Cevap: ${["A", "B", "C", "D"][correctIndex]} Şıkkı${optLabel}`;
+    `✅ Doğru Cevap: ${["A", "B", "C", "D"][correctIndex]} Şıkkı${labelSuffix}`;
 
   const board = document.getElementById("roundScoreboard");
   board.innerHTML = "";
   sorted.forEach((p, idx) => {
     const row = document.createElement("div");
     row.className = "score-row" + (idx === 0 ? " top-1" : "");
+    const delta = p.lastDelta || 0;
+    const deltaBadge = delta > 0
+      ? `<span class="delta-pill">+${delta}</span>`
+      : `<span class="delta-pill zero">+0</span>`;
     row.innerHTML = `
       <span><strong>#${idx + 1}</strong> ${escapeHtml(p.name)}</span>
-      <strong>${p.score} Puan</strong>
+      <span><strong>${p.score} Puan</strong>${deltaBadge}</span>
     `;
     board.appendChild(row);
   });
